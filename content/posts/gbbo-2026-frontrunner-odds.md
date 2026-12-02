@@ -27,6 +27,18 @@ Tom is the clear statistical favorite heading into the semi-finals. But because 
 
 Regardless of who wins, Series 17 has already hit a milestone: after Connie's quarter-final exit, it is the first *Bake Off* season with no women in the semi-finals.{{< sidenote >}}Series 3 (2012) and Series 14 (2023) both had all-male finals, but at least one woman reached the semi-finals in each.{{< /sidenote >}}
 
+## Update: Moyin Wins—The Classic Late Bloomer
+
+That cautionary note aged well. **Moyin Odeniran** won *The Great British Bake Off* Series 17, beating both **Tom Whittaker** and **Mo Mahir** in the finale after Gabe exited in the Episode 9 semi-final.
+
+Statistically, Moyin's path to the trophy is one of the sharpest late-bloomer arcs in the show's history:
+
+- **Invisible in the top group until Week 8:** Moyin went **seven consecutive episodes (`Ep 1–7`) rated `SAFE`**—never once earning Star Baker or even landing in the judges' `HIGH` group until he won Star Baker in Episode 8 (Caramel Week). By contrast, Tom piled up three Star Bakers and two `HIGH` finishes in the first six weeks, and Mo collected two Star Bakers and three `HIGH` weeks across the season.
+- **A mid-season Technical turnaround:** Across Episodes 1–5, Moyin averaged **5.8th** in the Technical (including 9th in Week 1 and 8th in Week 5), with his Week 3 Hollywood Handshake as his lone early highlight. Then he caught fire from Episodes 6–8, placing **1st, 3rd, and 2nd** (a **2.0** Technical average) right as the field narrowed.
+- **Peak timing over cumulative dominance:** Even after blooming late, Moyin dropped into the `LOW` danger zone in Episode 9 (finishing 4th of 4 in the Technical) and placed **last (3rd of 3)** in the Finale Technical, which Tom won for his **fourth** Technical victory of the season (and a 2.7 overall average).{{< sidenote >}}Tom's 4 Technical wins and 3 Star Bakers join Richard Burr (Series 5) and Steph Blackwell (Series 10) in the club of dominant frontrunners who fell short on the final day.{{< /sidenote >}} Moyin won the title anyway by delivering Paul Hollywood's favorite Signature ("All About Lemon" chiffon cake) and a standout Queen Elizabeth Olympic Park Showstopper.
+
+{{< gbbo-s17-arc >}}
+
 ### Sources
 
 **Data**

@@ -1,0 +1,263 @@
+<div class="gbbo-arc" aria-label="GBBO Series 17 episode-by-episode comparison of Moyin, Tom, and Mo">
+  <style>
+    .gbbo-arc {
+      margin: 1.8rem 0 2.2rem 0;
+      padding: 1.3rem 1.45rem;
+      background: #f8f5ec;
+      border: 1px solid #e3dccb;
+      border-radius: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1c1b18;
+      width: 100%;
+      max-width: 820px;
+      box-sizing: border-box;
+    }
+    .gbbo-arc *, .gbbo-arc *::before, .gbbo-arc *::after {
+      box-sizing: border-box;
+    }
+    .gbbo-arc p {
+      width: 100% !important;
+      max-width: none !important;
+      hyphens: none !important;
+      font-family: inherit;
+    }
+    .gbbo-arc-head {
+      border-bottom: 1px solid #e3dccb;
+      padding-bottom: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .gbbo-arc-title {
+      font-size: 1.02rem !important;
+      font-weight: 700;
+      margin: 0 0 0.2rem 0 !important;
+      line-height: 1.3 !important;
+      color: #111;
+    }
+    .gbbo-arc-sub {
+      font-size: 0.82rem !important;
+      color: #5b574e;
+      margin: 0 !important;
+      line-height: 1.38 !important;
+    }
+    .gbbo-arc-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .gbbo-arc-grid {
+      width: 100%;
+      min-width: 610px;
+      border-collapse: separate;
+      border-spacing: 4px;
+      font-size: 0.78rem;
+      margin: 0 !important;
+    }
+    .gbbo-arc-grid th {
+      font-weight: 600;
+      color: #5b574e;
+      text-align: center;
+      padding: 0.28rem 0.2rem;
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      border: none;
+    }
+    .gbbo-arc-grid th.is-name {
+      text-align: left;
+      padding-left: 0.35rem;
+      width: 120px;
+    }
+    .gbbo-arc-grid td {
+      text-align: center;
+      padding: 0.42rem 0.25rem;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid transparent;
+      vertical-align: middle;
+    }
+    .gbbo-arc-grid td.is-baker {
+      text-align: left;
+      padding: 0.45rem 0.55rem;
+      background: #fffff8;
+      border-color: #eae4d4;
+    }
+    .gbbo-baker-name {
+      display: block;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #111;
+      line-height: 1.2;
+    }
+    .gbbo-baker-sub {
+      display: block;
+      font-size: 0.7rem;
+      color: #6b665c;
+      margin-top: 0.12rem;
+    }
+    .gbbo-cell-status {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+    .gbbo-cell-tech {
+      display: block;
+      font-size: 0.68rem;
+      opacity: 0.8;
+      margin-top: 0.12rem;
+    }
+    .st-safe { background: #fffff8; border-color: #eae4d4 !important; color: #5b574e; }
+    .st-high { background: #e5eff8; border-color: #c7dcef !important; color: #1f4e79; }
+    .st-sb   { background: #fbf1da; border-color: #e6c67c !important; color: #875605; }
+    .st-low  { background: #f7e6e3; border-color: #e4bfb8 !important; color: #8f3325; }
+    .st-win  { background: #2e7d4f; border-color: #23633e !important; color: #fffff8; }
+    .st-run  { background: #f2ede0; border-color: #d6cebc !important; color: #4b473f; }
+    .gbbo-arc-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-top: 0.95rem;
+    }
+    .gbbo-kpi {
+      padding: 0.7rem 0.85rem;
+      background: #fffff8;
+      border: 1px solid #eae4d4;
+      border-radius: 6px;
+    }
+    .gbbo-kpi-num {
+      font-size: 1.12rem !important;
+      font-weight: 700;
+      color: #111;
+      margin: 0 0 0.15rem 0 !important;
+      line-height: 1.2 !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .gbbo-kpi-lbl {
+      font-size: 0.74rem !important;
+      color: #5b574e;
+      margin: 0 !important;
+      line-height: 1.35 !important;
+    }
+    .gbbo-arc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+      font-size: 0.72rem;
+      color: #5b574e;
+    }
+    .gbbo-lg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .gbbo-lg-sw {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    @media (max-width: 600px) {
+      .gbbo-arc { padding: 1rem; }
+      .gbbo-arc-kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <div class="gbbo-arc-head">
+    <p class="gbbo-arc-title">Series 17 Finalists: Episode-by-Episode Trajectory (Episodes 1–10)</p>
+    <p class="gbbo-arc-sub">Top label shows judges' weekly standing; bottom label shows Technical rank. Moyin opened with seven straight SAFE weeks before peaking in the quarter-final and finale.</p>
+  </div>
+
+  <div class="gbbo-arc-scroll">
+    <table class="gbbo-arc-grid">
+      <thead>
+        <tr>
+          <th class="is-name">Finalist</th>
+          <th>Ep 1</th>
+          <th>Ep 2</th>
+          <th>Ep 3</th>
+          <th>Ep 4</th>
+          <th>Ep 5</th>
+          <th>Ep 6</th>
+          <th>Ep 7</th>
+          <th>Ep 8</th>
+          <th>Ep 9</th>
+          <th>Ep 10</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="is-baker">
+            <span class="gbbo-baker-name">Moyin Odeniran</span>
+            <span class="gbbo-baker-sub">1 SB · 1 Tech · 4.2 avg</span>
+          </td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">9th</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">4th</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">5th · 🤝</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">3rd</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">8th</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">1st</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">3rd</span></td>
+          <td class="st-sb"><span class="gbbo-cell-status">SB</span><span class="gbbo-cell-tech">2nd</span></td>
+          <td class="st-low"><span class="gbbo-cell-status">LOW</span><span class="gbbo-cell-tech">4th</span></td>
+          <td class="st-win"><span class="gbbo-cell-status">WIN</span><span class="gbbo-cell-tech">3rd</span></td>
+        </tr>
+        <tr>
+          <td class="is-baker">
+            <span class="gbbo-baker-name">Tom Whittaker</span>
+            <span class="gbbo-baker-sub">3 SB · 4 Tech · 2.7 avg</span>
+          </td>
+          <td class="st-high"><span class="gbbo-cell-status">HIGH</span><span class="gbbo-cell-tech">1st</span></td>
+          <td class="st-sb"><span class="gbbo-cell-status">SB</span><span class="gbbo-cell-tech">3rd</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">7th</span></td>
+          <td class="st-sb"><span class="gbbo-cell-status">SB</span><span class="gbbo-cell-tech">4th</span></td>
+          <td class="st-high"><span class="gbbo-cell-status">HIGH</span><span class="gbbo-cell-tech">5th</span></td>
+          <td class="st-sb"><span class="gbbo-cell-status">SB</span><span class="gbbo-cell-tech">2nd</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">1st</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">1st</span></td>
+          <td class="st-low"><span class="gbbo-cell-status">LOW</span><span class="gbbo-cell-tech">2nd</span></td>
+          <td class="st-run"><span class="gbbo-cell-status">2nd</span><span class="gbbo-cell-tech">1st</span></td>
+        </tr>
+        <tr>
+          <td class="is-baker">
+            <span class="gbbo-baker-name">Mo Mahir</span>
+            <span class="gbbo-baker-sub">2 SB · 1 Tech · 3.7 avg</span>
+          </td>
+          <td class="st-sb"><span class="gbbo-cell-status">SB</span><span class="gbbo-cell-tech">4th</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">2nd</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">2nd</span></td>
+          <td class="st-safe"><span class="gbbo-cell-status">SAFE</span><span class="gbbo-cell-tech">6th</span></td>
+          <td class="st-high"><span class="gbbo-cell-status">HIGH</span><span class="gbbo-cell-tech">6th</span></td>
+          <td class="st-low"><span class="gbbo-cell-status">LOW</span><span class="gbbo-cell-tech">5th</span></td>
+          <td class="st-high"><span class="gbbo-cell-status">HIGH</span><span class="gbbo-cell-tech">4th</span></td>
+          <td class="st-high"><span class="gbbo-cell-status">HIGH</span><span class="gbbo-cell-tech">5th</span></td>
+          <td class="st-sb"><span class="gbbo-cell-status">SB</span><span class="gbbo-cell-tech">1st</span></td>
+          <td class="st-run"><span class="gbbo-cell-status">2nd</span><span class="gbbo-cell-tech">2nd</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="gbbo-arc-kpis">
+    <div class="gbbo-kpi">
+      <p class="gbbo-kpi-num">7 straight SAFE weeks</p>
+      <p class="gbbo-kpi-lbl">Moyin never reached HIGH or Star Baker in Episodes 1–7, before breaking out in Week 8.</p>
+    </div>
+    <div class="gbbo-kpi">
+      <p class="gbbo-kpi-num">5.8 → 2.0 Tech avg</p>
+      <p class="gbbo-kpi-lbl">Moyin jumped from a 5.8 Technical average (Ep 1–5) to 2.0 across his Ep 6–8 surge (1st, 3rd, 2nd).</p>
+    </div>
+    <div class="gbbo-kpi">
+      <p class="gbbo-kpi-num">Last in Finale Tech</p>
+      <p class="gbbo-kpi-lbl">Moyin placed 3rd of 3 in the Final Technical (Tom placed 1st) yet won on Signature &amp; Showstopper.</p>
+    </div>
+  </div>
+
+  <div class="gbbo-arc-legend">
+    <span class="gbbo-lg-item"><span class="gbbo-lg-sw" style="background:#fbf1da"></span>Star Baker (SB)</span>
+    <span class="gbbo-lg-item"><span class="gbbo-lg-sw" style="background:#e5eff8"></span>Top group (HIGH)</span>
+    <span class="gbbo-lg-item"><span class="gbbo-lg-sw" style="background:#fffff8"></span>Safe</span>
+    <span class="gbbo-lg-item"><span class="gbbo-lg-sw" style="background:#f7e6e3"></span>Bottom group (LOW)</span>
+    <span class="gbbo-lg-item"><span class="gbbo-lg-sw" style="background:#2e7d4f"></span>Series Winner</span>
+  </div>
+</div>
