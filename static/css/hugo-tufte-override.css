@@ -21,6 +21,37 @@
   color: #a00000;
 }
 
+/* Clean spacing after sidenote numbers and prevent list sidenotes from overlapping the 55% text column */
+.sidenote .sidenote-number,
+.marginnote .marginnote-ind {
+  margin-right: 0.35em;
+}
+
+@media (min-width: 1001px) {
+  /* Keep headings inside the 55% prose column so they never collide with sidenotes */
+  article section > h2,
+  article section > h3 {
+    max-width: 55%;
+  }
+
+  /* modern-normalize sets border-box, which shrank Tufte's 45% + 10% padding lists to 35%
+     and pulled list sidenotes into the 55% prose column. Restore full 55% alignment. */
+  article section > ul,
+  article section > ol {
+    width: 55%;
+    padding-left: 2.2rem;
+    padding-right: 0;
+  }
+
+  ul li .sidenote,
+  ol li .sidenote,
+  ul li .marginnote,
+  ol li .marginnote {
+    margin-right: -63.5%;
+    width: 53%;
+  }
+}
+
 /* ---------------------------------------------------------------------- */
 /* Phones, tablets & narrow windows (≤1000px): center everything with     */
 /* equal side margins. The theme keeps a 12.5% LEFT-only body padding at   */
