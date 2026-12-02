@@ -1,51 +1,61 @@
-<figure class="p4k-top10" aria-label="Pitchfork Top 10 Indie Rock Albums paired with release-month news">
+<div class="p4k-top10" aria-label="Pitchfork Top 10 Indie Rock Albums paired with release-month news">
   <style>
     .p4k-top10 {
-      margin: 2rem 0;
-      padding: 1.25rem 1.35rem;
+      margin: 2.2rem 0 2.6rem 0;
+      padding: 1.4rem 1.55rem;
       background: #f8f5ec;
       border: 1px solid #e3dccb;
-      border-radius: 8px;
+      border-radius: 10px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #1c1b18;
-      max-width: 700px;
+      width: 100%;
+      max-width: 920px;
       box-sizing: border-box;
     }
     .p4k-top10 *, .p4k-top10 *::before, .p4k-top10 *::after {
       box-sizing: border-box;
+    }
+    .p4k-top10 p {
+      width: 100% !important;
+      max-width: none !important;
+      hyphens: none !important;
+      -webkit-hyphens: none !important;
+      font-family: inherit;
     }
     .p4k-top10-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 0.65rem;
+      gap: 0.75rem;
       border-bottom: 1px solid #e3dccb;
-      padding-bottom: 0.7rem;
-      margin-bottom: 0.95rem;
+      padding-bottom: 0.8rem;
+      margin-bottom: 1.05rem;
     }
     .p4k-top10-title {
-      font-size: 0.98rem;
+      font-size: 1.08rem !important;
       font-weight: 700;
-      margin: 0 0 0.2rem 0;
+      margin: 0 0 0.2rem 0 !important;
+      line-height: 1.3 !important;
       color: #111;
     }
     .p4k-top10-sub {
-      font-size: 0.78rem;
+      font-size: 0.84rem !important;
       color: #5b574e;
-      margin: 0;
+      margin: 0 !important;
+      line-height: 1.35 !important;
     }
     .p4k-sort-group {
       display: flex;
-      gap: 0.35rem;
+      gap: 0.4rem;
     }
     .p4k-sort-btn {
-      padding: 0.35rem 0.65rem;
+      padding: 0.38rem 0.75rem;
       border-radius: 5px;
       border: 1px solid #d4cbb8;
       background: #fffff8;
       color: #1c1b18;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
@@ -58,112 +68,127 @@
     .p4k-cards {
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 1rem;
     }
     .p4k-card {
       display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 0.95rem;
-      padding: 0.8rem 0.9rem;
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 1.2rem;
+      padding: 0.95rem 1.05rem;
       background: #fffff8;
       border: 1px solid #eae4d4;
-      border-radius: 6px;
-      align-items: start;
+      border-radius: 8px;
+      align-items: stretch;
     }
     .p4k-cover-wrap {
       position: relative;
-      width: 92px;
-      height: 92px;
+      width: 148px;
+      height: 148px;
+      flex-shrink: 0;
     }
     .p4k-cover {
-      width: 92px;
-      height: 92px;
+      width: 148px;
+      height: 148px;
+      max-width: none !important;
+      margin: 0 !important;
       object-fit: cover;
-      border-radius: 5px;
+      border-radius: 6px;
       border: 1px solid #d8d0be;
       display: block;
       background: #e9e3d3;
+      box-shadow: 0 4px 12px rgba(30, 24, 12, 0.1);
     }
     .p4k-rank {
       position: absolute;
-      top: -7px;
-      left: -7px;
-      width: 24px;
-      height: 24px;
+      top: -8px;
+      left: -8px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background: #1c1b18;
       color: #fffff8;
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
     .p4k-card-body {
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
     }
     .p4k-card-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 0.4rem;
-      margin-bottom: 0.45rem;
+      gap: 0.5rem;
+    }
+    .p4k-artist-line {
+      line-height: 1.3;
     }
     .p4k-artist {
-      font-size: 0.92rem;
+      font-size: 1.02rem;
       font-weight: 700;
       color: #111;
     }
     .p4k-album {
-      font-size: 0.88rem;
+      font-size: 0.96rem;
       font-style: italic;
       color: #4b473f;
     }
     .p4k-date {
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 600;
       background: #f2ede0;
-      color: #4b473f;
-      padding: 0.14rem 0.45rem;
+      color: #3f3b33;
+      padding: 0.18rem 0.55rem;
       border-radius: 4px;
       white-space: nowrap;
     }
     .p4k-news {
-      padding: 0.55rem 0.7rem;
+      padding: 0.7rem 0.85rem;
       background: #f8f5ec;
       border: 1px solid #eae4d4;
-      border-radius: 5px;
+      border-left: 3px solid #c98a1b;
+      border-radius: 6px;
     }
     .p4k-news-kicker {
-      font-size: 0.68rem;
+      font-size: 0.7rem !important;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: #8f5c07;
-      margin: 0 0 0.15rem 0;
+      margin: 0 0 0.22rem 0 !important;
+      line-height: 1.2 !important;
     }
     .p4k-news-hl {
-      font-size: 0.82rem;
+      font-size: 0.92rem !important;
       font-weight: 700;
       color: #1c1b18;
-      margin: 0 0 0.2rem 0;
+      margin: 0 0 0.28rem 0 !important;
+      line-height: 1.35 !important;
     }
     .p4k-news-txt {
-      font-size: 0.76rem;
+      font-size: 0.84rem !important;
       color: #4b473f;
-      line-height: 1.42;
-      margin: 0;
+      line-height: 1.48 !important;
+      margin: 0 !important;
     }
-    @media (max-width: 540px) {
+    @media (max-width: 600px) {
+      .p4k-top10 { padding: 1rem; }
       .p4k-card {
-        grid-template-columns: 72px 1fr;
-        gap: 0.75rem;
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 0.85rem;
+        padding: 0.8rem;
       }
       .p4k-cover-wrap, .p4k-cover {
-        width: 72px;
-        height: 72px;
+        width: 104px;
+        height: 104px;
       }
     }
   </style>
@@ -273,11 +298,11 @@
               '</div>' +
               '<div class="p4k-card-body">' +
                 '<div class="p4k-card-top">' +
-                  '<div><span class="p4k-artist">' + it.artist + '</span> <span class="p4k-album">— ' + it.album + '</span></div>' +
+                  '<div class="p4k-artist-line"><span class="p4k-artist">' + it.artist + '</span> <span class="p4k-album">— ' + it.album + '</span></div>' +
                   '<span class="p4k-date">' + it.date + '</span>' +
                 '</div>' +
                 '<div class="p4k-news">' +
-                  '<p class="p4k-news-kicker">Top News · ' + it.date + '</p>' +
+                  '<p class="p4k-news-kicker">In the News</p>' +
                   '<p class="p4k-news-hl">' + it.newsTitle + '</p>' +
                   '<p class="p4k-news-txt">' + it.newsBody + '</p>' +
                 '</div>' +
@@ -298,4 +323,4 @@
       render();
     })();
   </script>
-</figure>
+</div>

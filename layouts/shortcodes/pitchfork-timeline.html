@@ -1,47 +1,63 @@
-<figure class="p4k-viz" aria-label="Interactive timeline of Pitchfork's history">
+<div class="p4k-tl-runway" id="p4k-tl-runway" aria-label="Scroll-driven timeline of Pitchfork's history">
   <style>
-    .p4k-viz {
-      margin: 2rem 0;
-      padding: 1.25rem 1.35rem;
-      background: #f8f5ec;
-      border: 1px solid #e3dccb;
-      border-radius: 8px;
+    .p4k-tl-runway {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      height: 320vh;
+      margin: 2.2rem 0 2.8rem 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #1c1b18;
-      max-width: 700px;
       box-sizing: border-box;
     }
-    .p4k-viz *, .p4k-viz *::before, .p4k-viz *::after {
+    .p4k-tl-runway *, .p4k-tl-runway *::before, .p4k-tl-runway *::after {
       box-sizing: border-box;
     }
-    .p4k-viz-header {
+    .p4k-tl-runway p {
+      width: 100% !important;
+      max-width: none !important;
+      hyphens: none !important;
+      -webkit-hyphens: none !important;
+      font-family: inherit;
+    }
+    .p4k-tl-sticky {
+      position: sticky;
+      top: 8vh;
+      padding: 1.4rem 1.55rem;
+      background: #f8f5ec;
+      border: 1px solid #e3dccb;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(40, 30, 10, 0.06);
+    }
+    .p4k-tl-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
+      gap: 0.7rem;
+      padding-bottom: 0.8rem;
       border-bottom: 1px solid #e3dccb;
-      padding-bottom: 0.7rem;
+      margin-bottom: 1rem;
     }
-    .p4k-viz-title {
-      font-size: 0.98rem;
+    .p4k-tl-title {
+      font-size: 1.08rem !important;
       font-weight: 700;
       letter-spacing: -0.01em;
-      margin: 0 0 0.2rem 0;
+      margin: 0 0 0.2rem 0 !important;
+      line-height: 1.3 !important;
       color: #111;
     }
-    .p4k-viz-sub {
-      font-size: 0.78rem;
+    .p4k-tl-sub {
+      font-size: 0.84rem !important;
       color: #5b574e;
-      margin: 0;
-      line-height: 1.35;
+      margin: 0 !important;
+      line-height: 1.35 !important;
     }
     .p4k-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-      font-size: 0.74rem;
+      gap: 0.8rem;
+      font-size: 0.78rem;
       color: #4b473f;
     }
     .p4k-legend-item {
@@ -54,16 +70,33 @@
       height: 9px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
+    }
+    .p4k-tl-rail-wrap {
+      position: relative;
+      margin-bottom: 0.9rem;
+    }
+    .p4k-tl-progress-bg {
+      height: 4px;
+      background: #e3dccb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+    .p4k-tl-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #2e7d4f;
+      transition: width 0.25s ease, background 0.3s ease;
     }
     .p4k-tl-track {
-      display: flex;
-      gap: 0.45rem;
-      overflow-x: auto;
-      padding: 0.2rem 0 0.65rem 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.4rem;
     }
     .p4k-tl-btn {
-      flex: 0 0 auto;
-      padding: 0.5rem 0.75rem;
+      padding: 0.5rem 0.55rem;
       border-radius: 6px;
       border: 1px solid #dfd8c6;
       background: #fffff8;
@@ -71,37 +104,47 @@
       text-align: left;
       cursor: pointer;
       font-family: inherit;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
     }
     .p4k-tl-btn:hover {
       border-color: #c98a1b;
-      transform: translateY(-1px);
+    }
+    .p4k-tl-btn.is-passed {
+      border-color: #cfc6b2;
+      background: #fdfaf0;
     }
     .p4k-tl-btn.is-active {
       background: #1c1b18;
       color: #fffff8;
       border-color: #1c1b18;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
     }
     .p4k-tl-yr {
       display: flex;
       align-items: center;
       gap: 0.35rem;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .p4k-tl-era {
       font-size: 0.7rem;
-      opacity: 0.75;
+      opacity: 0.78;
       margin-top: 0.15rem;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .p4k-tl-card {
-      padding: 0.95rem 1rem;
+      padding: 1.1rem 1.2rem;
       background: #fffff8;
       border: 1px solid #eae4d4;
-      border-radius: 6px;
-      margin-top: 0.35rem;
+      border-left: 4px solid #2e7d4f;
+      border-radius: 7px;
+      min-height: 160px;
+      transition: border-left-color 0.25s ease;
     }
     .p4k-tl-card-top {
       display: flex;
@@ -109,82 +152,86 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.55rem;
     }
     .p4k-tl-card-title {
-      font-size: 0.96rem;
+      font-size: 1.05rem !important;
       font-weight: 700;
       color: #111;
-      margin: 0;
+      margin: 0 !important;
+      line-height: 1.3 !important;
+      width: auto !important;
     }
     .p4k-badge {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 0.2rem 0.55rem;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.6rem;
       border-radius: 999px;
       color: #fffff8;
+      white-space: nowrap;
     }
     .p4k-tl-summary {
-      font-size: 0.85rem;
-      line-height: 1.5;
+      font-size: 0.94rem !important;
+      line-height: 1.55 !important;
       color: #2b2924;
-      margin: 0 0 0.6rem 0;
+      margin: 0 0 0.7rem 0 !important;
     }
     .p4k-tl-ethos {
-      font-size: 0.76rem;
+      font-size: 0.82rem !important;
+      line-height: 1.45 !important;
       color: #5b574e;
-      padding-top: 0.5rem;
+      padding-top: 0.55rem;
       border-top: 1px solid #eee8d8;
-      margin: 0;
+      margin: 0 !important;
     }
-    .p4k-tl-nav {
+    .p4k-tl-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 0.75rem;
-    }
-    .p4k-nav-btn {
-      padding: 0.38rem 0.75rem;
       font-size: 0.76rem;
-      font-weight: 600;
-      border-radius: 5px;
-      border: 1px solid #d4cbb8;
-      background: #fffff8;
-      color: #1c1b18;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .p4k-nav-btn:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-    .p4k-tl-counter {
-      font-size: 0.75rem;
       color: #6b665c;
-      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 720px) {
+      .p4k-tl-runway { height: 260vh; }
+      .p4k-tl-sticky { top: 2vh; padding: 1rem; }
+      .p4k-tl-track {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+      }
+      .p4k-tl-btn { flex: 0 0 auto; }
     }
   </style>
 
-  <div class="p4k-viz-header">
-    <div>
-      <p class="p4k-viz-title">Pitchfork Ownership &amp; Editorial Timeline (1995–2026)</p>
-      <p class="p4k-viz-sub">Click any milestone or use the arrows to trace each era.</p>
+  <div class="p4k-tl-sticky">
+    <div class="p4k-tl-head">
+      <div>
+        <p class="p4k-tl-title">Pitchfork Ownership &amp; Editorial Timeline (1995–2026)</p>
+        <p class="p4k-tl-sub">Scroll down to advance through each era, or click any milestone to jump.</p>
+      </div>
+      <div class="p4k-legend">
+        <span class="p4k-legend-item"><span class="p4k-dot" style="background:#2e7d4f"></span>Independent</span>
+        <span class="p4k-legend-item"><span class="p4k-dot" style="background:#c98a1b"></span>Condé Nast</span>
+        <span class="p4k-legend-item"><span class="p4k-dot" style="background:#b84a39"></span>GQ Fold-In</span>
+      </div>
     </div>
-    <div class="p4k-legend">
-      <span class="p4k-legend-item"><span class="p4k-dot" style="background:#2e7d4f"></span>Independent</span>
-      <span class="p4k-legend-item"><span class="p4k-dot" style="background:#c98a1b"></span>Condé Nast</span>
-      <span class="p4k-legend-item"><span class="p4k-dot" style="background:#b84a39"></span>GQ Fold-In</span>
-    </div>
-  </div>
 
-  <div class="p4k-tl-track" id="p4k-tl-track"></div>
-  <div class="p4k-tl-card" id="p4k-tl-card"></div>
-  <div class="p4k-tl-nav">
-    <button type="button" class="p4k-nav-btn" id="p4k-tl-prev">← Previous</button>
-    <span class="p4k-tl-counter" id="p4k-tl-counter"></span>
-    <button type="button" class="p4k-nav-btn" id="p4k-tl-next">Next →</button>
+    <div class="p4k-tl-rail-wrap">
+      <div class="p4k-tl-progress-bg">
+        <div class="p4k-tl-progress-fill" id="p4k-tl-fill"></div>
+      </div>
+      <div class="p4k-tl-track" id="p4k-tl-track"></div>
+    </div>
+
+    <div class="p4k-tl-card" id="p4k-tl-card"></div>
+
+    <div class="p4k-tl-foot">
+      <span id="p4k-tl-hint">↓ Keep scrolling to advance</span>
+      <span id="p4k-tl-counter" style="font-variant-numeric:tabular-nums;">1 / 7</span>
+    </div>
   </div>
 
   <script>
@@ -248,27 +295,43 @@
         }
       ];
 
-      let idx = 0;
+      const runway = document.getElementById("p4k-tl-runway");
       const track = document.getElementById("p4k-tl-track");
       const card = document.getElementById("p4k-tl-card");
+      const fill = document.getElementById("p4k-tl-fill");
       const counter = document.getElementById("p4k-tl-counter");
-      const prevBtn = document.getElementById("p4k-tl-prev");
-      const nextBtn = document.getElementById("p4k-tl-next");
+      const hint = document.getElementById("p4k-tl-hint");
+      let active = -1;
 
-      function render() {
+      function jumpTo(i) {
+        const rect = runway.getBoundingClientRect();
+        const runwayTop = window.scrollY + rect.top;
+        const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+        const frac = milestones.length > 1 ? i / (milestones.length - 1) : 0;
+        const targetY = runwayTop + frac * scrollable;
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
+
+      function render(idx) {
+        if (idx === active) return;
+        active = idx;
+        const cur = milestones[idx];
+
         track.innerHTML = "";
-        milestones.forEach((m, i) => {
+        milestones.forEach(function (m, i) {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "p4k-tl-btn" + (i === idx ? " is-active" : "");
+          btn.className = "p4k-tl-btn" + (i === idx ? " is-active" : (i < idx ? " is-passed" : ""));
           btn.innerHTML =
             '<div class="p4k-tl-yr"><span class="p4k-dot" style="background:' + (i === idx ? "#fffff8" : m.color) + '"></span>' + m.year + '</div>' +
             '<div class="p4k-tl-era">' + m.era + '</div>';
-          btn.addEventListener("click", function () { idx = i; render(); });
+          btn.addEventListener("click", function () { jumpTo(i); });
           track.appendChild(btn);
         });
 
-        const cur = milestones[idx];
+        fill.style.width = ((idx / (milestones.length - 1)) * 100) + "%";
+        fill.style.background = cur.color;
+        card.style.borderLeftColor = cur.color;
         card.innerHTML =
           '<div class="p4k-tl-card-top">' +
             '<p class="p4k-tl-card-title">' + cur.year + ': ' + cur.title + '</p>' +
@@ -278,13 +341,27 @@
           '<p class="p4k-tl-ethos"><strong>Editorial vibe:</strong> ' + cur.ethos + '</p>';
 
         counter.textContent = (idx + 1) + " / " + milestones.length;
-        prevBtn.disabled = idx === 0;
-        nextBtn.disabled = idx === milestones.length - 1;
+        hint.textContent = idx === milestones.length - 1 ? "✓ Timeline complete — keep scrolling" : "↓ Scroll to advance timeline";
       }
 
-      prevBtn.addEventListener("click", function () { if (idx > 0) { idx--; render(); } });
-      nextBtn.addEventListener("click", function () { if (idx < milestones.length - 1) { idx++; render(); } });
-      render();
+      function onScroll() {
+        const rect = runway.getBoundingClientRect();
+        const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+        const idx = Math.min(milestones.length - 1, Math.round(progress * (milestones.length - 1)));
+        render(idx);
+      }
+
+      let ticking = false;
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          window.requestAnimationFrame(function () { onScroll(); ticking = false; });
+          ticking = true;
+        }
+      }, { passive: true });
+      window.addEventListener("resize", onScroll);
+      render(0);
+      onScroll();
     })();
   </script>
-</figure>
+</div>

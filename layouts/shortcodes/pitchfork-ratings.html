@@ -1,103 +1,145 @@
-<figure class="p4k-rt" aria-label="Pitchfork ratings time series and steepest score corrections">
+<div class="p4k-rt-wrap" aria-label="Pitchfork ratings time series and steepest score corrections">
   <style>
-    .p4k-rt {
-      margin: 2rem 0;
-      padding: 1.25rem 1.35rem;
-      background: #f8f5ec;
-      border: 1px solid #e3dccb;
-      border-radius: 8px;
+    .p4k-rt-wrap {
+      width: 100%;
+      max-width: 920px;
+      margin: 2.2rem 0 2.8rem 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #1c1b18;
-      max-width: 700px;
       box-sizing: border-box;
     }
-    .p4k-rt *, .p4k-rt *::before, .p4k-rt *::after {
+    .p4k-rt-wrap *, .p4k-rt-wrap *::before, .p4k-rt-wrap *::after {
       box-sizing: border-box;
     }
-    .p4k-rt-bar {
+    .p4k-rt-wrap p {
+      width: 100% !important;
+      max-width: none !important;
+      hyphens: none !important;
+      -webkit-hyphens: none !important;
+      font-family: inherit;
+    }
+    .p4k-ts-runway {
+      position: relative;
+      height: 360vh;
+      margin-bottom: 2.2rem;
+    }
+    .p4k-ts-sticky {
+      position: sticky;
+      top: 7vh;
+      padding: 1.35rem 1.5rem;
+      background: #f8f5ec;
+      border: 1px solid #e3dccb;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(40, 30, 10, 0.06);
+    }
+    .p4k-ts-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 0.6rem;
+      align-items: flex-end;
+      gap: 0.65rem;
       border-bottom: 1px solid #e3dccb;
       padding-bottom: 0.7rem;
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
     }
-    .p4k-rt-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
+    .p4k-ts-title {
+      font-size: 1.05rem !important;
+      font-weight: 700;
+      margin: 0 0 0.18rem 0 !important;
+      line-height: 1.3 !important;
+      color: #111;
     }
-    .p4k-rt-tab {
-      padding: 0.4rem 0.75rem;
-      border-radius: 5px;
-      border: 1px solid #d4cbb8;
-      background: #fffff8;
-      color: #1c1b18;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .p4k-rt-tab.is-active {
-      background: #1c1b18;
-      color: #fffff8;
-      border-color: #1c1b18;
+    .p4k-ts-sub {
+      font-size: 0.82rem !important;
+      color: #5b574e;
+      margin: 0 !important;
+      line-height: 1.35 !important;
     }
     .p4k-rt-vol-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      font-size: 0.76rem;
-      color: #5b574e;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: #4b473f;
       cursor: pointer;
       user-select: none;
     }
-    .p4k-rt-readout {
-      padding: 0.55rem 0.75rem;
+    .p4k-ts-readout {
+      padding: 0.65rem 0.85rem;
       background: #fffff8;
       border: 1px solid #eae4d4;
+      border-left: 3.5px solid #b84a39;
       border-radius: 6px;
-      font-size: 0.78rem;
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+    .p4k-ts-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .p4k-ts-svg {
+      width: 100%;
+      min-width: 480px;
+      height: auto;
+      display: block;
+    }
+    .p4k-ts-progress-bar {
+      height: 3px;
+      background: #e3dccb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.65rem;
+    }
+    .p4k-ts-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #b84a39;
+      transition: width 0.2s ease;
+    }
+    .p4k-ts-foot-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 0.4rem;
-      margin-bottom: 0.7rem;
-    }
-    .p4k-rt-svg-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-    .p4k-rt-svg {
-      width: 100%;
-      min-width: 460px;
-      height: auto;
-      display: block;
-    }
-    .p4k-rt-foot {
-      margin: 0.7rem 0 0 0;
-      font-size: 0.72rem;
+      margin-top: 0.55rem;
+      font-size: 0.74rem;
       color: #6b665c;
-      line-height: 1.4;
     }
-    .p4k-rt-hidden {
-      display: none !important;
+
+    /* Steepest Corrections Box */
+    .p4k-corr-box {
+      padding: 1.35rem 1.5rem;
+      background: #f8f5ec;
+      border: 1px solid #e3dccb;
+      border-radius: 10px;
+    }
+    .p4k-corr-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.65rem;
+      border-bottom: 1px solid #e3dccb;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
     }
     .p4k-corr-filters {
       display: flex;
       flex-wrap: wrap;
       gap: 0.4rem;
-      margin-bottom: 0.75rem;
     }
     .p4k-corr-filter {
-      padding: 0.3rem 0.65rem;
+      padding: 0.34rem 0.7rem;
       border-radius: 5px;
       border: 1px solid #d4cbb8;
       background: #fffff8;
       color: #1c1b18;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
@@ -113,7 +155,7 @@
       gap: 0.65rem;
     }
     .p4k-corr-item {
-      padding: 0.75rem 0.85rem;
+      padding: 0.8rem 0.95rem;
       background: #fffff8;
       border: 1px solid #eae4d4;
       border-radius: 6px;
@@ -134,7 +176,7 @@
       margin-bottom: 0.45rem;
     }
     .p4k-corr-name {
-      font-size: 0.86rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #111;
     }
@@ -147,15 +189,15 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      font-size: 0.76rem;
+      font-size: 0.8rem;
       font-variant-numeric: tabular-nums;
     }
     .p4k-corr-delta {
-      padding: 0.14rem 0.48rem;
+      padding: 0.16rem 0.52rem;
       border-radius: 999px;
       font-weight: 700;
       color: #fffff8;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
     }
     .p4k-corr-bar-wrap {
       position: relative;
@@ -171,7 +213,7 @@
       transform: translateY(-50%);
       height: 6px;
       border-radius: 999px;
-      opacity: 0.8;
+      opacity: 0.82;
     }
     .p4k-corr-pt-orig {
       position: absolute;
@@ -194,76 +236,121 @@
     .p4k-corr-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: #6b665c;
     }
     .p4k-corr-ctx {
-      margin: 0.55rem 0 0 0;
+      margin: 0.55rem 0 0 0 !important;
       padding-top: 0.5rem;
       border-top: 1px solid #eee8d8;
-      font-size: 0.78rem;
+      font-size: 0.84rem !important;
       color: #4b473f;
-      line-height: 1.45;
+      line-height: 1.5 !important;
+    }
+    .p4k-corr-foot {
+      margin: 0.8rem 0 0 0 !important;
+      font-size: 0.75rem !important;
+      color: #6b665c;
+      line-height: 1.45 !important;
+    }
+    @media (max-width: 720px) {
+      .p4k-ts-runway { height: 280vh; }
+      .p4k-ts-sticky { top: 2vh; padding: 1rem; }
+      .p4k-corr-box { padding: 1rem; }
     }
   </style>
 
-  <div class="p4k-rt-bar">
-    <div class="p4k-rt-tabs">
-      <button type="button" class="p4k-rt-tab is-active" data-rt-tab="ts">Ratings Time Series (1999–2025)</button>
-      <button type="button" class="p4k-rt-tab" data-rt-tab="corr">Steepest Corrections</button>
+  <!-- PART A: SCROLL-DRIVEN TIME SERIES -->
+  <div class="p4k-ts-runway" id="p4k-ts-runway">
+    <div class="p4k-ts-sticky">
+      <div class="p4k-ts-head">
+        <div>
+          <p class="p4k-ts-title">Pitchfork Score Inflation &amp; Spread Compression (1999–2025)</p>
+          <p class="p4k-ts-sub">Scroll down to draw the curve forward through time. Shaded band = 25th–75th percentile spread.</p>
+        </div>
+        <label class="p4k-rt-vol-toggle">
+          <input type="checkbox" id="p4k-show-vol" checked />
+          Show review volume
+        </label>
+      </div>
+
+      <div class="p4k-ts-readout" id="p4k-ts-readout"></div>
+
+      <div class="p4k-ts-svg-wrap">
+        <svg id="p4k-ts-svg" class="p4k-ts-svg" viewBox="0 0 700 290"></svg>
+      </div>
+
+      <div class="p4k-ts-progress-bar">
+        <div class="p4k-ts-progress-fill" id="p4k-ts-fill"></div>
+      </div>
+
+      <div class="p4k-ts-foot-row">
+        <span id="p4k-ts-hint">↓ Scroll to advance through 1999–2025</span>
+        <span>Source: Pitchfork review archives (27,000+ reviews, 1999–2024)</span>
+      </div>
     </div>
-    <label class="p4k-rt-vol-toggle" id="p4k-vol-wrap">
-      <input type="checkbox" id="p4k-show-vol" checked />
-      Show review volume
-    </label>
   </div>
 
-  <div id="p4k-panel-ts">
-    <div class="p4k-rt-readout" id="p4k-ts-readout">
-      <span><strong>Hover or click any point on the chart</strong></span>
-      <span style="color:#6b665c;">Shaded band = typical 25th–75th percentile spread</span>
-    </div>
-    <div class="p4k-rt-svg-wrap">
-      <svg id="p4k-ts-svg" class="p4k-rt-svg" viewBox="0 0 640 280"></svg>
-    </div>
-    <p class="p4k-rt-foot">Source: Longitudinal Pitchfork review archives (27,000+ reviews, 1999–2024, including Nolan Conaway's Kaggle dataset and <em>The Fork</em>). Shaded region illustrates the narrowing interquartile spread as sub-4.0 pans faded.</p>
-  </div>
-
-  <div id="p4k-panel-corr" class="p4k-rt-hidden">
-    <div class="p4k-corr-filters">
-      <button type="button" class="p4k-corr-filter is-active" data-corr-f="all">All Reversals (7)</button>
-      <button type="button" class="p4k-corr-filter" data-corr-f="up">Upward Walk-Backs</button>
-      <button type="button" class="p4k-corr-filter" data-corr-f="down">Downgrades</button>
+  <!-- PART B: STEEPEST CORRECTIONS -->
+  <div class="p4k-corr-box">
+    <div class="p4k-corr-head">
+      <div>
+        <p class="p4k-ts-title">Pitchfork's Steepest Score Corrections</p>
+        <p class="p4k-ts-sub">Biggest swings between original reviews, reissues, and the 2021 <em>Rescored</em> feature.</p>
+      </div>
+      <div class="p4k-corr-filters">
+        <button type="button" class="p4k-corr-filter is-active" data-corr-f="all">All (7)</button>
+        <button type="button" class="p4k-corr-filter" data-corr-f="up">Upward Walk-Backs</button>
+        <button type="button" class="p4k-corr-filter" data-corr-f="down">Downgrades</button>
+      </div>
     </div>
     <div class="p4k-corr-list" id="p4k-corr-list"></div>
-    <p class="p4k-rt-foot">Includes official Pitchfork reissues/replacements (Belle and Sebastian, Nine Inch Nails, Weezer) and Pitchfork's 25th-anniversary <em>Rescored</em> feature (Oct 2021). Click any row for context.</p>
+    <p class="p4k-corr-foot">Click any row to read the story behind the score swing.</p>
   </div>
 
   <script>
     (function () {
       const yearlyData = [
-        { year: 1999, mean: 6.95, p25: 5.5, p75: 8.2, vol: 230, note: "Launch of 0.0–10.0 database; wide spread of 10s & 0s" },
-        { year: 2001, mean: 6.90, p25: 5.7, p75: 8.1, vol: 540, note: "Early blog era; sharp contrarian pans common" },
-        { year: 2003, mean: 6.88, p25: 5.8, p75: 8.0, vol: 980, note: "Liz Phair 0.0 era; rapidly scaling review count" },
-        { year: 2005, mean: 6.86, p25: 5.9, p75: 7.9, vol: 1150, note: "Indie boom nears peak output" },
+        { year: 1999, mean: 6.95, p25: 5.5, p75: 8.2, vol: 230, note: "0.0–10.0 archive launches; wide spread of 10s & brutal 0s" },
+        { year: 2001, mean: 6.90, p25: 5.7, p75: 8.1, vol: 540, note: "Early blog era; sharp contrarian pans are routine" },
+        { year: 2003, mean: 6.88, p25: 5.8, p75: 8.0, vol: 980, note: "Liz Phair 0.0 era; review volume scales rapidly" },
+        { year: 2005, mean: 6.86, p25: 5.9, p75: 7.9, vol: 1150, note: "Indie boom approaches peak annual output" },
         { year: 2007, mean: 6.84, p25: 6.0, p75: 7.8, vol: 1220, note: "High-volume daily review machine" },
-        { year: 2009, mean: 6.82, p25: 6.1, p75: 7.7, vol: 1240, note: "Historical low mean (~6.82) at ~1,200+ reviews/yr" },
+        { year: 2009, mean: 6.82, p25: 6.1, p75: 7.7, vol: 1240, note: "Historical low mean (~6.82) across ~1,240 reviews/yr" },
         { year: 2011, mean: 6.96, p25: 6.2, p75: 7.7, vol: 1210, note: "Brooklyn move; Portlandia premieres" },
         { year: 2013, mean: 7.04, p25: 6.4, p75: 7.8, vol: 1180, note: "Sub-4.0 pans begin declining noticeably" },
-        { year: 2015, mean: 7.12, p25: 6.5, p75: 7.8, vol: 1160, note: "Condé Nast acquisition" },
-        { year: 2017, mean: 7.20, p25: 6.6, p75: 7.9, vol: 1120, note: "Broader pop/rap embrace; tighter clustering" },
-        { year: 2019, mean: 7.28, p25: 6.7, p75: 7.9, vol: 1050, note: "Ryan Schreiber exits; editorial curation rises" },
+        { year: 2015, mean: 7.12, p25: 6.5, p75: 7.8, vol: 1160, note: "Condé Nast acquires Pitchfork" },
+        { year: 2017, mean: 7.20, p25: 6.6, p75: 7.9, vol: 1120, note: "Broader pop/rap embrace; tighter clustering around 7.2" },
+        { year: 2019, mean: 7.28, p25: 6.7, p75: 7.9, vol: 1050, note: "Ryan Schreiber exits; higher editorial selectivity" },
         { year: 2021, mean: 7.36, p25: 6.8, p75: 8.0, vol: 920, note: "25th-anniversary 'Rescored' feature published" },
-        { year: 2023, mean: 7.45, p25: 6.9, p75: 8.0, vol: 810, note: "Fewer reviews, higher selectivity" },
+        { year: 2023, mean: 7.45, p25: 6.9, p75: 8.0, vol: 810, note: "Fewer reviews, noticeably higher baseline" },
         { year: 2024, mean: 7.49, p25: 7.0, p75: 8.0, vol: 740, note: "GQ fold-in; mean peaks at ~7.49 across ~740 reviews" },
-        { year: 2025, mean: 7.48, p25: 7.0, p75: 8.0, vol: 730, note: "Compressed mid-7s baseline holds steady" }
+        { year: 2025, mean: 7.48, p25: 7.0, p75: 8.0, vol: 730, note: "Compressed mid-7s curve holds steady under GQ" }
       ];
 
-      function renderTS() {
-        const svg = document.getElementById("p4k-ts-svg");
-        const showVol = document.getElementById("p4k-show-vol").checked;
-        const W = 640, H = 280;
-        const pad = { top: 24, right: 46, bottom: 34, left: 44 };
+      const runway = document.getElementById("p4k-ts-runway");
+      const svg = document.getElementById("p4k-ts-svg");
+      const readout = document.getElementById("p4k-ts-readout");
+      const fill = document.getElementById("p4k-ts-fill");
+      const hint = document.getElementById("p4k-ts-hint");
+      const volCheck = document.getElementById("p4k-show-vol");
+      let activeIdx = 0;
+
+      function jumpToYear(i) {
+        const rect = runway.getBoundingClientRect();
+        const top = window.scrollY + rect.top;
+        const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+        const frac = i / (yearlyData.length - 1);
+        window.scrollTo({ top: top + frac * scrollable, behavior: "smooth" });
+      }
+
+      function renderTS(idx) {
+        activeIdx = idx;
+        const slice = yearlyData.slice(0, idx + 1);
+        const cur = yearlyData[idx];
+        const showVol = volCheck.checked;
+        const W = 700, H = 290;
+        const pad = { top: 26, right: 48, bottom: 34, left: 46 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
@@ -282,48 +369,94 @@
           out += '<text x="' + xS(yr) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#6b665c" font-size="12" font-family="monospace">' + yr + '</text>';
         });
 
+        // Ghost full path so reader sees the trajectory frame
+        const ghostLine = yearlyData.map(function (d) { return xS(d.year) + "," + yS(d.mean); }).join(" ");
+        out += '<polyline points="' + ghostLine + '" fill="none" stroke="#dfd8c6" stroke-width="1.5" stroke-dasharray="4,4" />';
+
+        // Era markers appear once reached
         [{ yr: 2015, label: "Condé Nast" }, { yr: 2024, label: "GQ" }].forEach(function (m) {
+          const reached = cur.year >= m.yr;
           const x = xS(m.yr);
-          out += '<line x1="' + x + '" y1="' + pad.top + '" x2="' + x + '" y2="' + (H - pad.bottom) + '" stroke="#c98a1b" stroke-dasharray="4,3" stroke-width="1.2" opacity="0.8" />';
-          out += '<text x="' + x + '" y="' + (pad.top - 7) + '" text-anchor="middle" fill="#9c6a12" font-size="12" font-weight="700">' + m.label + '</text>';
+          out += '<line x1="' + x + '" y1="' + pad.top + '" x2="' + x + '" y2="' + (H - pad.bottom) + '" stroke="#c98a1b" stroke-dasharray="4,3" stroke-width="1.3" opacity="' + (reached ? "0.9" : "0.22") + '" />';
+          out += '<text x="' + x + '" y="' + (pad.top - 8) + '" text-anchor="middle" fill="#9c6a12" font-size="12" font-weight="700" opacity="' + (reached ? "1" : "0.3") + '">' + m.label + '</text>';
         });
 
+        // Optional volume bars
         if (showVol) {
-          yearlyData.forEach(function (d) {
-            const x = xS(d.year) - 8;
+          yearlyData.forEach(function (d, i) {
+            const x = xS(d.year) - 9;
             const y = yV(d.vol);
             const h = (H - pad.bottom) - y;
-            out += '<rect x="' + x + '" y="' + y + '" width="16" height="' + h + '" rx="2" fill="#8b7e66" opacity="0.2" />';
+            const op = i === idx ? "0.42" : (i < idx ? "0.2" : "0.06");
+            out += '<rect x="' + x + '" y="' + y + '" width="18" height="' + h + '" rx="2" fill="#8b7e66" opacity="' + op + '" />';
           });
           [0, 700, 1400].forEach(function (v) {
             out += '<text x="' + (W - pad.right + 6) + '" y="' + (yV(v) + 4) + '" text-anchor="start" fill="#8b7e66" font-size="11" font-family="monospace">' + v + '</text>';
           });
         }
 
-        const upper = yearlyData.map(function (d) { return xS(d.year) + "," + yS(d.p75); }).join(" ");
-        const lower = yearlyData.slice().reverse().map(function (d) { return xS(d.year) + "," + yS(d.p25); }).join(" ");
-        out += '<polygon points="' + upper + ' ' + lower + '" fill="#b84a39" opacity="0.14" />';
+        // Revealed IQR polygon
+        if (slice.length > 1) {
+          const upper = slice.map(function (d) { return xS(d.year) + "," + yS(d.p75); }).join(" ");
+          const lower = slice.slice().reverse().map(function (d) { return xS(d.year) + "," + yS(d.p25); }).join(" ");
+          out += '<polygon points="' + upper + ' ' + lower + '" fill="#b84a39" opacity="0.16" />';
 
-        const line = yearlyData.map(function (d) { return xS(d.year) + "," + yS(d.mean); }).join(" ");
-        out += '<polyline points="' + line + '" fill="none" stroke="#b84a39" stroke-width="2.5" stroke-linejoin="round" />';
+          const line = slice.map(function (d) { return xS(d.year) + "," + yS(d.mean); }).join(" ");
+          out += '<polyline points="' + line + '" fill="none" stroke="#b84a39" stroke-width="2.8" stroke-linejoin="round" />';
+        }
 
+        // Points (all clickable to jump)
         yearlyData.forEach(function (d, i) {
-          out += '<circle class="p4k-ts-pt" data-i="' + i + '" cx="' + xS(d.year) + '" cy="' + yS(d.mean) + '" r="5" fill="#fffff8" stroke="#b84a39" stroke-width="2.5" style="cursor:pointer" />';
+          const cx = xS(d.year);
+          const cy = yS(d.mean);
+          if (i === idx) {
+            out += '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="#b84a39" opacity="0.18" />';
+            out += '<circle class="p4k-ts-pt" data-i="' + i + '" cx="' + cx + '" cy="' + cy + '" r="6" fill="#b84a39" stroke="#fffff8" stroke-width="2" style="cursor:pointer" />';
+          } else if (i < idx) {
+            out += '<circle class="p4k-ts-pt" data-i="' + i + '" cx="' + cx + '" cy="' + cy + '" r="4.5" fill="#fffff8" stroke="#b84a39" stroke-width="2" style="cursor:pointer" />';
+          } else {
+            out += '<circle class="p4k-ts-pt" data-i="' + i + '" cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#f8f5ec" stroke="#c8bfb0" stroke-width="1.5" style="cursor:pointer" />';
+          }
         });
 
         svg.innerHTML = out;
         svg.querySelectorAll(".p4k-ts-pt").forEach(function (pt) {
-          const show = function () {
-            const d = yearlyData[Number(pt.getAttribute("data-i"))];
-            document.getElementById("p4k-ts-readout").innerHTML =
-              '<span><strong>' + d.year + '</strong> · Mean <strong style="color:#b84a39">' + d.mean.toFixed(2) + '</strong> · IQR ' + d.p25.toFixed(1) + '–' + d.p75.toFixed(1) + ' · ~' + d.vol + ' reviews</span>' +
-              '<span style="color:#5b574e">' + d.note + '</span>';
-          };
-          pt.addEventListener("mouseenter", show);
-          pt.addEventListener("click", show);
+          pt.addEventListener("click", function () {
+            jumpToYear(Number(pt.getAttribute("data-i")));
+          });
         });
+
+        readout.innerHTML =
+          '<span><strong>' + cur.year + '</strong> · Mean <strong style="color:#b84a39">' + cur.mean.toFixed(2) + '</strong> · IQR ' + cur.p25.toFixed(1) + '–' + cur.p75.toFixed(1) + ' · ~' + cur.vol + ' reviews/yr</span>' +
+          '<span style="color:#5b574e">' + cur.note + '</span>';
+
+        fill.style.width = ((idx / (yearlyData.length - 1)) * 100) + "%";
+        hint.textContent = idx === yearlyData.length - 1
+          ? "✓ 1999–2025 complete — scroll down for steepest corrections"
+          : "↓ Scroll to advance (" + cur.year + " / 2025)";
       }
 
+      function onScroll() {
+        const rect = runway.getBoundingClientRect();
+        const scrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+        const idx = Math.min(yearlyData.length - 1, Math.round(progress * (yearlyData.length - 1)));
+        if (idx !== activeIdx) renderTS(idx);
+      }
+
+      let ticking = false;
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          window.requestAnimationFrame(function () { onScroll(); ticking = false; });
+          ticking = true;
+        }
+      }, { passive: true });
+      window.addEventListener("resize", onScroll);
+      volCheck.addEventListener("change", function () { renderTS(activeIdx); });
+      renderTS(0);
+      onScroll();
+
+      // Steepest Corrections
       const corrections = [
         { artist: "Belle and Sebastian", album: "The Boy with the Arab Strap", orig: 0.8, origYr: 1998, rev: 8.5, revYr: "Re-evaluated", ctx: "Brent DiCrescenzo's infamous 0.8 pan was quietly replaced years later with an 8.5 reassessment." },
         { artist: "Nine Inch Nails", album: "The Fragile", orig: 2.0, origYr: 1999, rev: 8.7, revYr: "2016 Reissue", ctx: "Originally trashed as bloated angst; when Pitchfork gave the 2016 vinyl reissue an 8.7, Trent Reznor posted both scores side-by-side on Instagram." },
@@ -375,16 +508,6 @@
         }).join("");
       }
 
-      document.querySelectorAll("[data-rt-tab]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const t = btn.getAttribute("data-rt-tab");
-          document.querySelectorAll("[data-rt-tab]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-          document.getElementById("p4k-panel-ts").classList.toggle("p4k-rt-hidden", t !== "ts");
-          document.getElementById("p4k-panel-corr").classList.toggle("p4k-rt-hidden", t !== "corr");
-          document.getElementById("p4k-vol-wrap").classList.toggle("p4k-rt-hidden", t !== "ts");
-        });
-      });
-
       document.querySelectorAll("[data-corr-f]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           filter = btn.getAttribute("data-corr-f");
@@ -393,9 +516,7 @@
         });
       });
 
-      document.getElementById("p4k-show-vol").addEventListener("change", renderTS);
-      renderTS();
       renderCorr();
     })();
   </script>
-</figure>
+</div>

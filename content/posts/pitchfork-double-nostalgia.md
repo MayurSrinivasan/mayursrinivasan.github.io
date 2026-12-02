@@ -14,7 +14,7 @@ Reading Pitchfork's November 2026 milestone list, *The 100 Best Indie Rock Album
 
 ## From Minneapolis Bedroom to the GQ Umbrella
 
-To understand why the list landed with a "fatigued shrug" rather than the fierce arguments Pitchfork used to spark, look at how the publication itself changed over three decades. Click any milestone below to trace the arc from scrappy independent blog to Condé Nast asset folded into *GQ*.
+To understand why the list landed with a "fatigued shrug" rather than the fierce arguments Pitchfork used to spark, look at how the publication itself changed over three decades. Scroll through the timeline below to trace the arc from scrappy independent blog to Condé Nast asset folded into *GQ*.
 
 {{< pitchfork-timeline >}}
 
