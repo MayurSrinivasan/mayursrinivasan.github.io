@@ -49,3 +49,4 @@ Statistically, Moyin's path to the trophy is one of the sharpest late-bloomer ar
 * **Jasmine Mitchell:** [Champions Speakers](https://champions-speakers.co.uk/sites/default/files/2025-11/jasmine%20mitchell.jpg)
 * **Richard Burr:** [richardburr.co.uk](https://richardburr.co.uk/wp-content/uploads/2016/09/promo-pic-2.jpg)
 * **Tom Whittaker:** [YorkshireLive / Channel 4 press image](https://i2-prod.examinerlive.co.uk/article34582478.ece/ALTERNATES/s1200f/1_01M1YKYZDJEVS7SECW6K1X648C.jpg)
+* **Moyin Odeniran:** [The Great British Bake Off / Channel 4](https://thegreatbritishbakeoff.co.uk/wp-content/uploads/2026/09/MOYIN-Anno-CLEAN_GBBO_S17_PreTX_1x1.jpg)

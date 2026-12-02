@@ -22,14 +22,41 @@
       font-family: inherit;
     }
     .gbbo-arc-head {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) auto;
+      gap: 0.95rem;
+      align-items: center;
       border-bottom: 1px solid #e3dccb;
-      padding-bottom: 0.7rem;
+      padding-bottom: 0.9rem;
       margin-bottom: 1rem;
+    }
+    .gbbo-arc-avatar {
+      width: 76px;
+      height: 76px;
+      max-width: none !important;
+      margin: 0 !important;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 22%;
+      border: 3px solid #2e7d4f;
+      background: #e9e3d3;
+      display: block;
+    }
+    .gbbo-arc-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      background: #e3f1e8;
+      color: #1f5c39;
+      white-space: nowrap;
     }
     .gbbo-arc-title {
       font-size: 1.02rem !important;
       font-weight: 700;
-      margin: 0 0 0.2rem 0 !important;
+      margin: 0 0 0.22rem 0 !important;
       line-height: 1.3 !important;
       color: #111;
     }
@@ -159,13 +186,20 @@
     }
     @media (max-width: 600px) {
       .gbbo-arc { padding: 1rem; }
+      .gbbo-arc-head { grid-template-columns: 60px minmax(0, 1fr); }
+      .gbbo-arc-avatar { width: 60px; height: 60px; }
+      .gbbo-arc-badge { grid-column: 1 / -1; justify-self: start; }
       .gbbo-arc-kpis { grid-template-columns: 1fr; }
     }
   </style>
 
   <div class="gbbo-arc-head">
-    <p class="gbbo-arc-title">Series 17 Finalists: Episode-by-Episode Trajectory (Episodes 1–10)</p>
-    <p class="gbbo-arc-sub">Top label shows judges' weekly standing; bottom label shows Technical rank. Moyin opened with seven straight SAFE weeks before peaking in the quarter-final and finale.</p>
+    <img class="gbbo-arc-avatar" src="/images/gbbo/moyin.webp" alt="Moyin Odeniran, Great British Bake Off Series 17 winner" loading="lazy" />
+    <div>
+      <p class="gbbo-arc-title">Moyin Odeniran's Late-Bloomer Run (Episodes 1–10)</p>
+      <p class="gbbo-arc-sub">Top label shows judges' weekly standing; bottom label shows Technical rank. Seven straight SAFE weeks before peaking in the quarter-final and finale.</p>
+    </div>
+    <span class="gbbo-arc-badge">Series 17 Winner</span>
   </div>
 
   <div class="gbbo-arc-scroll">
