@@ -1,0 +1,301 @@
+<figure class="p4k-top10" aria-label="Pitchfork Top 10 Indie Rock Albums paired with release-month news">
+  <style>
+    .p4k-top10 {
+      margin: 2rem 0;
+      padding: 1.25rem 1.35rem;
+      background: #f8f5ec;
+      border: 1px solid #e3dccb;
+      border-radius: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1c1b18;
+      max-width: 700px;
+      box-sizing: border-box;
+    }
+    .p4k-top10 *, .p4k-top10 *::before, .p4k-top10 *::after {
+      box-sizing: border-box;
+    }
+    .p4k-top10-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.65rem;
+      border-bottom: 1px solid #e3dccb;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.95rem;
+    }
+    .p4k-top10-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 0.2rem 0;
+      color: #111;
+    }
+    .p4k-top10-sub {
+      font-size: 0.78rem;
+      color: #5b574e;
+      margin: 0;
+    }
+    .p4k-sort-group {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .p4k-sort-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 5px;
+      border: 1px solid #d4cbb8;
+      background: #fffff8;
+      color: #1c1b18;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .p4k-sort-btn.is-active {
+      background: #1c1b18;
+      color: #fffff8;
+      border-color: #1c1b18;
+    }
+    .p4k-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .p4k-card {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 0.95rem;
+      padding: 0.8rem 0.9rem;
+      background: #fffff8;
+      border: 1px solid #eae4d4;
+      border-radius: 6px;
+      align-items: start;
+    }
+    .p4k-cover-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+    }
+    .p4k-cover {
+      width: 92px;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid #d8d0be;
+      display: block;
+      background: #e9e3d3;
+    }
+    .p4k-rank {
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1c1b18;
+      color: #fffff8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .p4k-card-body {
+      min-width: 0;
+    }
+    .p4k-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.4rem;
+      margin-bottom: 0.45rem;
+    }
+    .p4k-artist {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #111;
+    }
+    .p4k-album {
+      font-size: 0.88rem;
+      font-style: italic;
+      color: #4b473f;
+    }
+    .p4k-date {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #f2ede0;
+      color: #4b473f;
+      padding: 0.14rem 0.45rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .p4k-news {
+      padding: 0.55rem 0.7rem;
+      background: #f8f5ec;
+      border: 1px solid #eae4d4;
+      border-radius: 5px;
+    }
+    .p4k-news-kicker {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8f5c07;
+      margin: 0 0 0.15rem 0;
+    }
+    .p4k-news-hl {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1c1b18;
+      margin: 0 0 0.2rem 0;
+    }
+    .p4k-news-txt {
+      font-size: 0.76rem;
+      color: #4b473f;
+      line-height: 1.42;
+      margin: 0;
+    }
+    @media (max-width: 540px) {
+      .p4k-card {
+        grid-template-columns: 72px 1fr;
+        gap: 0.75rem;
+      }
+      .p4k-cover-wrap, .p4k-cover {
+        width: 72px;
+        height: 72px;
+      }
+    }
+  </style>
+
+  <div class="p4k-top10-head">
+    <div>
+      <p class="p4k-top10-title">Pitchfork's Top 10 Indie Rock Albums &amp; Release-Month News</p>
+      <p class="p4k-top10-sub">Switch between Pitchfork's ranking and chronological release order.</p>
+    </div>
+    <div class="p4k-sort-group">
+      <button type="button" class="p4k-sort-btn is-active" data-p4k-sort="rank">By Rank (#1–#10)</button>
+      <button type="button" class="p4k-sort-btn" data-p4k-sort="chrono">Chronological</button>
+    </div>
+  </div>
+
+  <div class="p4k-cards" id="p4k-top10-cards"></div>
+
+  <script>
+    (function () {
+      const top10 = [
+        {
+          rank: 1, artist: "Pavement", album: "Crooked Rain, Crooked Rain",
+          date: "February 1994", sortKey: 199402,
+          img: "/images/pitchfork/01-pavement.jpg",
+          newsTitle: "Tonya Harding & Nancy Kerrigan Dominate Lillehammer",
+          newsBody: "The figure-skating scandal peaks ahead of the 1994 Winter Olympics; President Clinton lifts the 19-year U.S. trade embargo on Vietnam."
+        },
+        {
+          rank: 2, artist: "Liz Phair", album: "Exile in Guyville",
+          date: "June 1993", sortKey: 199306,
+          img: "/images/pitchfork/02-liz-phair.jpg",
+          newsTitle: "Jurassic Park Opens; Unabomber Attacks Resume",
+          newsBody: "Steven Spielberg's blockbuster reshapes cinema CGI, while the Unabomber mails package bombs to university researchers at Yale and UCSF."
+        },
+        {
+          rank: 3, artist: "Sonic Youth", album: "Daydream Nation",
+          date: "October 1988", sortKey: 198810,
+          img: "/images/pitchfork/03-sonic-youth.jpg",
+          newsTitle: "Bush vs. Dukakis Final Stretch & Operation Breakthrough",
+          newsBody: "The 1988 U.S. presidential race enters its final weeks as international crews work to free three gray whales trapped in Arctic ice off Alaska."
+        },
+        {
+          rank: 4, artist: "Elliott Smith", album: "Either/Or",
+          date: "February 1997", sortKey: 199702,
+          img: "/images/pitchfork/04-elliott-smith.jpg",
+          newsTitle: "Dolly the Sheep Announced; O.J. Simpson Civil Verdict",
+          newsBody: "Scottish scientists unveil Dolly, the first mammal cloned from an adult cell; a civil jury finds O.J. Simpson liable for wrongful deaths."
+        },
+        {
+          rank: 5, artist: "Neutral Milk Hotel", album: "In the Aeroplane Over the Sea",
+          date: "February 1998", sortKey: 199802,
+          img: "/images/pitchfork/05-neutral-milk-hotel.jpg",
+          newsTitle: "Lewinsky Probe Subpoenas White House Staff",
+          newsBody: "Independent counsel Ken Starr escalates the Clinton–Lewinsky investigation, the same month Clinton submits the first balanced U.S. budget in 30 years."
+        },
+        {
+          rank: 6, artist: "Silver Jews", album: "American Water",
+          date: "October 1998", sortKey: 199810,
+          img: "/images/pitchfork/06-silver-jews.jpg",
+          newsTitle: "House Opens Clinton Impeachment Inquiry; Pinochet Arrested",
+          newsBody: "The U.S. House authorizes a formal impeachment inquiry following the Starr Report, while former Chilean dictator Augusto Pinochet is arrested in London."
+        },
+        {
+          rank: 7, artist: "Destroyer", album: "Kaputt",
+          date: "January 2011", sortKey: 201101,
+          img: "/images/pitchfork/07-destroyer.jpg",
+          newsTitle: "Arab Spring Ignites in Tunisia; Tucson Shooting",
+          newsBody: "Protesters oust Tunisian President Ben Ali, sparking uprisings across North Africa; Rep. Gabrielle Giffords is critically wounded in Arizona."
+        },
+        {
+          rank: 8, artist: "Yo La Tengo", album: "Painful",
+          date: "October 1993", sortKey: 199310,
+          img: "/images/pitchfork/08-yo-la-tengo.jpg",
+          newsTitle: "Battle of Mogadishu & Michael Jordan's First Retirement",
+          newsBody: "Eighteen U.S. soldiers are killed in Somalia ('Black Hawk Down'); days later, Michael Jordan stuns sports fans by retiring from the NBA."
+        },
+        {
+          rank: 9, artist: "Sleater-Kinney", album: "Dig Me Out",
+          date: "April 1997", sortKey: 199704,
+          img: "/images/pitchfork/09-sleater-kinney.jpg",
+          newsTitle: "21-Year-Old Tiger Woods Wins The Masters by 12 Strokes",
+          newsBody: "Tiger Woods shatters Augusta National records to become the youngest Masters champion; a U.S. appeals court upholds California's Prop 209."
+        },
+        {
+          rank: 10, artist: "Cindy Lee", album: "Diamond Jubilee",
+          date: "March 2024", sortKey: 202403,
+          img: "/images/pitchfork/10-cindy-lee.jpg",
+          newsTitle: "Baltimore's Key Bridge Collapses; Princess Kate Announcement",
+          newsBody: "Cargo ship Dali strikes and collapses the Francis Scott Key Bridge; Catherine, Princess of Wales, shares her cancer diagnosis in a video statement."
+        }
+      ];
+
+      let mode = "rank";
+      const container = document.getElementById("p4k-top10-cards");
+
+      function render() {
+        const list = top10.slice().sort(function (a, b) {
+          return mode === "rank" ? a.rank - b.rank : a.sortKey - b.sortKey;
+        });
+
+        container.innerHTML = list.map(function (it) {
+          return (
+            '<div class="p4k-card">' +
+              '<div class="p4k-cover-wrap">' +
+                '<img class="p4k-cover" src="' + it.img + '" alt="' + it.artist + ' - ' + it.album + '" loading="lazy" />' +
+                '<span class="p4k-rank">#' + it.rank + '</span>' +
+              '</div>' +
+              '<div class="p4k-card-body">' +
+                '<div class="p4k-card-top">' +
+                  '<div><span class="p4k-artist">' + it.artist + '</span> <span class="p4k-album">— ' + it.album + '</span></div>' +
+                  '<span class="p4k-date">' + it.date + '</span>' +
+                '</div>' +
+                '<div class="p4k-news">' +
+                  '<p class="p4k-news-kicker">Top News · ' + it.date + '</p>' +
+                  '<p class="p4k-news-hl">' + it.newsTitle + '</p>' +
+                  '<p class="p4k-news-txt">' + it.newsBody + '</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      document.querySelectorAll("[data-p4k-sort]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mode = btn.getAttribute("data-p4k-sort");
+          document.querySelectorAll("[data-p4k-sort]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</figure>
