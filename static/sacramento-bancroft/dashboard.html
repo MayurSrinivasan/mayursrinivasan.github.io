@@ -250,7 +250,7 @@
             Sacramento St &amp; Bancroft Way — Crash Analysis
           </h1>
           <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            41 official BPD collision reports (2012–Oct 1, 2026; plus 1 unextracted 2011 record) merged across <code class="text-[var(--code-foreground)]">"Way"</code> / <code class="text-[var(--code-foreground)]">"Wy"</code> spellings, paired with live 2026 CAD dispatch logs.
+            41 official BPD collision reports (2012–Oct 1, 2026; plus 1 unextracted 2011 record), paired with live 2026 CAD dispatch logs.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -383,12 +383,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-sm font-semibold">Primary Collision Factors (PCF)</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Official officer-cited violations across all 41 formal records (BPD splits by spelling/era).</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-1 text-xs">
-                <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-pcf="all" data-active="true">Combined (41)</button>
-                <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-pcf="wy" data-active="false">2012–19 "Wy" (18)</button>
-                <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-pcf="way" data-active="false">2018–26 "Way" (23)</button>
+                <p class="text-xs text-[var(--muted-foreground)]">Official officer-cited violations across all 41 formal records.</p>
               </div>
             </div>
             <div id="chart-pcf" class="w-full"></div>
@@ -401,9 +396,9 @@
             </div>
             <div id="chart-fault" class="flex flex-col sm:flex-row items-center gap-6 py-2"></div>
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5">
-              <div class="font-semibold text-[var(--foreground)]">Key Shift: 2012–19 vs. 2018–26</div>
+              <div class="font-semibold text-[var(--foreground)]">Leading Violations</div>
               <p class="text-[var(--muted-foreground)] leading-relaxed">
-                In the earlier dataset (<code class="text-[var(--code-foreground)]">"Bancroft Wy"</code>, 2012–19), <strong class="text-[var(--foreground)]">unsafe speed (27.8%)</strong> and <strong class="text-[var(--foreground)]">unsafe turning (33.3%)</strong> dominated. In the recent dataset (<code class="text-[var(--code-foreground)]">"Bancroft Way"</code>, 2018–26), <strong class="text-[var(--foreground)]">failure to yield entering through highway — VC 21802(a) — jumped from 5.6% to 30.4% (7 of 23)</strong>.
+                <strong class="text-[var(--foreground)]">Unsafe turning (26.8%)</strong>, <strong class="text-[var(--foreground)]">failure to yield entering through highway — VC 21802(a) (19.5%, concentrated heavily in recent years)</strong>, and <strong class="text-[var(--foreground)]">unsafe speed (17.1%)</strong> account for <strong class="text-[var(--foreground)]">63.4%</strong> of all officer-cited primary collision factors.
               </p>
             </div>
           </div>
@@ -464,7 +459,7 @@
           <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
             <div>
               <h2 class="text-sm font-semibold">Sacramento Street Corridor — Top 15 Intersections (2012–Oct 2026)</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Stacked bars reveal how BPD's <code class="text-[var(--code-foreground)]">"Way"</code> vs <code class="text-[var(--code-foreground)]">"Wy"</code> spelling split masks true totals on Bancroft, Dwight, Allston, and Channing.</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Combined 2012–Oct 2026 collision totals across the Sacramento Street corridor (Bancroft Way ranks tied #5).</p>
             </div>
             <div id="chart-corridor" class="w-full overflow-x-auto"></div>
           </div>
@@ -583,24 +578,24 @@
       { id: "BPD-2019-0920", date: "2019-09-20", time: "6:45 PM", year: 2019, month: 9, dow: "Fri", hour: 18, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Truck, 2 Parked Vehicle", ref: "", note: "Truck struck two parked vehicles." },
       { id: "BPD-2018-0725", date: "2018-07-25", time: "10:00 AM", year: 2018, month: 7, dow: "Wed", hour: 10, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Parked vehicle property-damage report." },
       { id: "BPD-2018-0528", date: "2018-05-28", time: "4:30 PM", year: 2018, month: 5, dow: "Mon", hour: 16, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "", note: "Memorial Day afternoon parked-vehicle collision." },
-      { id: "BPD-2019-0308", date: "2019-03-08", time: "8:45 AM", year: 2019, month: 3, dow: "Fri", hour: 8, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Morning commute 2-car collision (filed under 'Bancroft Wy')." },
-      { id: "BPD-2018-0214", date: "2018-02-14", time: "3:50 PM", year: 2018, month: 2, dow: "Wed", hour: 15, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Afternoon 2-car injury crash." },
-      { id: "BPD-2017-1127", date: "2017-11-27", time: "10:01 AM", year: 2017, month: 11, dow: "Mon", hour: 10, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Only formal report in 2017 (around RRFB installation window)." },
-      { id: "BPD-2015-1021", date: "2015-10-21", time: "8:07 PM", year: 2015, month: 10, dow: "Wed", hour: 20, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "", note: "Evening parked-vehicle collision." },
-      { id: "BPD-2015-1003", date: "2015-10-03", time: "11:09 AM", year: 2015, month: 10, dow: "Sat", hour: 11, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "VRU", note: "Saturday morning bicycle-car injury crash." },
-      { id: "BPD-2015-0927", date: "2015-09-27", time: "6:30 PM", year: 2015, month: 9, dow: "Sun", hour: 18, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Evening 2-car injury crash." },
-      { id: "BPD-2015-0414", date: "2015-04-14", time: "1:36 PM", year: 2015, month: 4, dow: "Tue", hour: 13, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Occurred 1 week after Apr 7, 2015 Council safety report." },
-      { id: "BPD-2015-0314", date: "2015-03-14", time: "4:00 AM", year: 2015, month: 3, dow: "Sat", hour: 4, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Truck, 1 Parked Vehicle", ref: "", note: "Early-morning truck-parked vehicle collision." },
-      { id: "BPD-2014-0626", date: "2014-06-26", time: "9:36 AM", year: 2014, month: 6, dow: "Thu", hour: 9, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "SWITRS Match", note: "SWITRS Case #6541968: Car at fault, 2 parties, Minor Injury, Primary Cause: Unsafe Speed (VC 22350)." },
-      { id: "BPD-2014-0502", date: "2014-05-02", time: "9:01 AM", year: 2014, month: 5, dow: "Fri", hour: 9, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "4 days before May 6, 2014 City Council traffic-calming referral." },
-      { id: "BPD-2014-0404", date: "2014-04-04", time: "12:23 PM", year: 2014, month: 4, dow: "Fri", hour: 12, label: "Bancroft Wy", severity: "Fatal", mode: "Pedestrian", involved: "1 Truck, 1 Pedestrian", ref: "Fatal · News", note: "Joseph Luft (98, SF State professor & Johari Window co-inventor, senior facility resident) struck crossing Sacramento St eastbound in crosswalk by legally blind driver northbound on Sacramento (expired license since 2000; open food in car). Thrown 40 ft; died that evening. Triggered 25 mph reduction & RRFB funding." },
-      { id: "BPD-2013-1222", date: "2013-12-22", time: "11:11 PM", year: 2013, month: 12, dow: "Sun", hour: 23, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Late-night 2-car collision." },
-      { id: "BPD-2013-1030", date: "2013-10-30", time: "6:10 PM", year: 2013, month: 10, dow: "Wed", hour: 18, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car, 1 Parked Vehicle", ref: "VRU", note: "Dusk multi-party bicycle collision involving moving & parked cars." },
-      { id: "BPD-2013-0905", date: "2013-09-05", time: "11:30 AM", year: 2013, month: 9, dow: "Thu", hour: 11, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Property-damage report involving parked vehicle." },
-      { id: "BPD-2013-0508", date: "2013-05-08", time: "5:42 PM", year: 2013, month: 5, dow: "Wed", hour: 17, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "VRU", note: "PM commute bicycle-car injury collision." },
-      { id: "BPD-2013-0129", date: "2013-01-29", time: "5:29 AM", year: 2013, month: 1, dow: "Tue", hour: 5, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Pre-dawn 2-car injury crash." },
-      { id: "BPD-2012-0928", date: "2012-09-28", time: "1:45 PM", year: 2012, month: 9, dow: "Fri", hour: 13, label: "Bancroft Wy", severity: "No Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Solo", ref: "VRU", note: "Solo bicycle crash; no injury reported." },
-      { id: "BPD-2012-0917", date: "2012-09-17", time: "5:58 PM", year: 2012, month: 9, dow: "Mon", hour: 17, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Pedestrian", involved: "1 Car, 1 Pedestrian", ref: "VRU", note: "Evening commute pedestrian injury crash." },
+      { id: "BPD-2019-0308", date: "2019-03-08", time: "8:45 AM", year: 2019, month: 3, dow: "Fri", hour: 8, label: "Bancroft Way", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Morning commute 2-car collision." },
+      { id: "BPD-2018-0214", date: "2018-02-14", time: "3:50 PM", year: 2018, month: 2, dow: "Wed", hour: 15, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Afternoon 2-car injury crash." },
+      { id: "BPD-2017-1127", date: "2017-11-27", time: "10:01 AM", year: 2017, month: 11, dow: "Mon", hour: 10, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Only formal report in 2017 (around RRFB installation window)." },
+      { id: "BPD-2015-1021", date: "2015-10-21", time: "8:07 PM", year: 2015, month: 10, dow: "Wed", hour: 20, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "", note: "Evening parked-vehicle collision." },
+      { id: "BPD-2015-1003", date: "2015-10-03", time: "11:09 AM", year: 2015, month: 10, dow: "Sat", hour: 11, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "VRU", note: "Saturday morning bicycle-car injury crash." },
+      { id: "BPD-2015-0927", date: "2015-09-27", time: "6:30 PM", year: 2015, month: 9, dow: "Sun", hour: 18, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Evening 2-car injury crash." },
+      { id: "BPD-2015-0414", date: "2015-04-14", time: "1:36 PM", year: 2015, month: 4, dow: "Tue", hour: 13, label: "Bancroft Way", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Occurred 1 week after Apr 7, 2015 Council safety report." },
+      { id: "BPD-2015-0314", date: "2015-03-14", time: "4:00 AM", year: 2015, month: 3, dow: "Sat", hour: 4, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Truck, 1 Parked Vehicle", ref: "", note: "Early-morning truck-parked vehicle collision." },
+      { id: "BPD-2014-0626", date: "2014-06-26", time: "9:36 AM", year: 2014, month: 6, dow: "Thu", hour: 9, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "SWITRS Match", note: "SWITRS Case #6541968: Car at fault, 2 parties, Minor Injury, Primary Cause: Unsafe Speed (VC 22350)." },
+      { id: "BPD-2014-0502", date: "2014-05-02", time: "9:01 AM", year: 2014, month: 5, dow: "Fri", hour: 9, label: "Bancroft Way", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "4 days before May 6, 2014 City Council traffic-calming referral." },
+      { id: "BPD-2014-0404", date: "2014-04-04", time: "12:23 PM", year: 2014, month: 4, dow: "Fri", hour: 12, label: "Bancroft Way", severity: "Fatal", mode: "Pedestrian", involved: "1 Truck, 1 Pedestrian", ref: "Fatal · News", note: "Joseph Luft (98, SF State professor & Johari Window co-inventor, senior facility resident) struck crossing Sacramento St eastbound in crosswalk by legally blind driver northbound on Sacramento (expired license since 2000; open food in car). Thrown 40 ft; died that evening. Triggered 25 mph reduction & RRFB funding." },
+      { id: "BPD-2013-1222", date: "2013-12-22", time: "11:11 PM", year: 2013, month: 12, dow: "Sun", hour: 23, label: "Bancroft Way", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Late-night 2-car collision." },
+      { id: "BPD-2013-1030", date: "2013-10-30", time: "6:10 PM", year: 2013, month: 10, dow: "Wed", hour: 18, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car, 1 Parked Vehicle", ref: "VRU", note: "Dusk multi-party bicycle collision involving moving & parked cars." },
+      { id: "BPD-2013-0905", date: "2013-09-05", time: "11:30 AM", year: 2013, month: 9, dow: "Thu", hour: 11, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Property-damage report involving parked vehicle." },
+      { id: "BPD-2013-0508", date: "2013-05-08", time: "5:42 PM", year: 2013, month: 5, dow: "Wed", hour: 17, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "VRU", note: "PM commute bicycle-car injury collision." },
+      { id: "BPD-2013-0129", date: "2013-01-29", time: "5:29 AM", year: 2013, month: 1, dow: "Tue", hour: 5, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Pre-dawn 2-car injury crash." },
+      { id: "BPD-2012-0928", date: "2012-09-28", time: "1:45 PM", year: 2012, month: 9, dow: "Fri", hour: 13, label: "Bancroft Way", severity: "No Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Solo", ref: "VRU", note: "Solo bicycle crash; no injury reported." },
+      { id: "BPD-2012-0917", date: "2012-09-17", time: "5:58 PM", year: 2012, month: 9, dow: "Mon", hour: 17, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Pedestrian", involved: "1 Car, 1 Pedestrian", ref: "VRU", note: "Evening commute pedestrian injury crash." },
     ];
 
     // 12 live/recent BerkeleyCrime CAD dispatch records (Dec 2025 – Dec 19, 2026)
@@ -632,45 +627,24 @@
         { label: "Fail to Yield — Unctrl (VC 21800a)", count: 1 },
         { label: "Unknown / Not Stated", count: 1 },
       ],
-      way: [
-        { label: "Fail to Yield — Through Hwy (VC 21802a)", count: 7 },
-        { label: "Unsafe Turning / Moving (VC 22107)", count: 5 },
-        { label: "Fail to Yield to Ped (VC 21950a)", count: 2 },
-        { label: "Stop Sign Violation (VC 22450a)", count: 2 },
-        { label: "Unsafe Speed (VC 22350)", count: 2 },
-        { label: "DUI — Alcohol (VC 23152a)", count: 2 },
-        { label: "Unsafe Lane Change (VC 21658a)", count: 1 },
-        { label: "Unsafe Passing Left (VC 21750)", count: 1 },
-        { label: "Unsafe Backing/Start (VC 22106)", count: 1 },
-      ],
-      wy: [
-        { label: "Unsafe Turning / Moving (VC 22107)", count: 6 },
-        { label: "Unsafe Speed (VC 22350)", count: 5 },
-        { label: "DUI — Alcohol (VC 23152a)", count: 2 },
-        { label: "Fail to Yield — Through Hwy (VC 21802a)", count: 1 },
-        { label: "Stop Sign Violation (VC 22450a)", count: 1 },
-        { label: "Fail to Yield to Ped (VC 21950a)", count: 1 },
-        { label: "Fail to Yield — Unctrl (VC 21800a)", count: 1 },
-        { label: "Unknown / Not Stated", count: 1 },
-      ],
     };
 
     const CORRIDOR_DATA = [
-      { name: "Ashby Ave", way: 130, wy: 0 },
-      { name: "University Ave", way: 84, wy: 0 },
-      { name: "Alcatraz Ave", way: 75, wy: 0 },
-      { name: "Dwight Way*", way: 37, wy: 29, split: true },
-      { name: "Cedar St", way: 41, wy: 0 },
-      { name: "Bancroft Way*", way: 23, wy: 18, split: true, target: true },
-      { name: "Allston Way*", way: 14, wy: 18, split: true },
-      { name: "Russell St", way: 25, wy: 0 },
-      { name: "Blake St", way: 24, wy: 0 },
-      { name: "Oregon St", way: 22, wy: 0 },
-      { name: "Carleton St", way: 21, wy: 0 },
-      { name: "Delaware St", way: 21, wy: 0 },
-      { name: "Channing Way*", way: 12, wy: 9, split: true },
-      { name: "Ward St", way: 20, wy: 0 },
-      { name: "Harmon St", way: 19, wy: 0 },
+      { name: "Ashby Ave", count: 130 },
+      { name: "University Ave", count: 84 },
+      { name: "Alcatraz Ave", count: 75 },
+      { name: "Dwight Way", count: 66 },
+      { name: "Cedar St", count: 41 },
+      { name: "Bancroft Way", count: 41, target: true },
+      { name: "Allston Way", count: 32 },
+      { name: "Russell St", count: 25 },
+      { name: "Blake St", count: 24 },
+      { name: "Oregon St", count: 22 },
+      { name: "Carleton St", count: 21 },
+      { name: "Delaware St", count: 21 },
+      { name: "Channing Way", count: 21 },
+      { name: "Ward St", count: 20 },
+      { name: "Harmon St", count: 19 },
     ];
 
     const CITYWIDE_YEARLY = [
@@ -1170,25 +1144,21 @@
     function renderCorridor() {
       const maxC = 130;
       document.getElementById("chart-corridor").innerHTML = CORRIDOR_DATA.map((d, i) => {
-        const tot = d.way + d.wy;
-        const w1 = (100 * d.way) / maxC;
-        const w2 = (100 * d.wy) / maxC;
+        const w = (100 * d.count) / maxC;
         const bg = d.target ? "bg-[var(--primary)]/10 border border-[var(--primary)]/40 rounded-md px-2 py-1" : "px-1 py-0.5";
         return `
           <div class="flex items-center gap-2 text-xs ${bg} mb-1">
             <span class="w-5 text-[var(--muted-foreground)] tabular-nums text-right shrink-0">${i + 1}.</span>
             <span class="w-32 shrink-0 ${d.target ? 'font-bold text-[var(--foreground)]' : 'text-[var(--foreground)]'} truncate">${d.name}</span>
             <div class="flex-1 flex h-4 rounded bg-[var(--background)] overflow-hidden">
-              <div style="width:${w1}%; background:${d.target ? 'var(--error)' : 'var(--chart-1)'}" title="${d.name}: ${d.way} ('Way'/full)"></div>
-              ${d.wy ? `<div style="width:${w2}%; background:${d.target ? 'var(--warning)' : 'var(--chart-4)'}" title="${d.name}: ${d.wy} ('Wy' split)"></div>` : ""}
+              <div style="width:${w}%; background:${d.target ? 'var(--error)' : 'var(--chart-1)'}" title="${d.name}: ${d.count}"></div>
             </div>
-            <span class="w-16 text-right tabular-nums shrink-0"><strong>${tot}</strong>${d.wy ? ` <span class="text-[var(--muted-foreground)]">(${d.way}+${d.wy})</span>` : ""}</span>
+            <span class="w-10 text-right tabular-nums shrink-0"><strong>${d.count}</strong></span>
           </div>
         `;
       }).join("") + `<div class="flex flex-wrap gap-3 text-xs text-[var(--muted-foreground)] pt-2 mt-1 border-t border-[var(--border)]">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Primary spelling ("Way")</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-4)]"></span>Split spelling ("Wy") — asterisked rows</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--error)]"></span>Bancroft Way (23) + <span class="w-2.5 h-2.5 rounded-sm bg-[var(--warning)]"></span>Wy (18) = 41</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Sacramento St cross streets</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--error)]"></span>Bancroft Way (41, tied #5)</span>
       </div>`;
 
       // Citywide mini line
@@ -1329,15 +1299,6 @@
       document.getElementById("stack-sev").dataset.active = "true";
       document.getElementById("stack-mode").dataset.active = "false";
       renderAnnual(filteredBpd());
-    });
-
-    // PCF toggles
-    document.querySelectorAll("[data-pcf]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.pcfSet = btn.dataset.pcf;
-        document.querySelectorAll("[data-pcf]").forEach(b => b.dataset.active = (b === btn) ? "true" : "false");
-        renderPCF();
-      });
     });
 
     // Conflict map toggles
