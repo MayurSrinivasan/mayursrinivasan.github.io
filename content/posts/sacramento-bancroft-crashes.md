@@ -5,7 +5,7 @@ math: false
 meta: true
 categories: ["Data", "Berkeley"]
 tags: ["berkeley", "traffic-safety", "vision-zero", "3d-simulation", "public-records"]
-summary: "Merging a street-name split in Berkeley's crash database doubles Sacramento & Bancroft's visible count to 41 formal collisions (plus 6 pending 2026 CAD calls). Full analysis, AB 413 daylighting, median-trap protocols, an interactive dashboard, and a mobile-friendly WebGL 3D simulator."
+summary: "Analysis of 41 formal collisions (plus 6 pending 2026 CAD calls) at Sacramento St & Bancroft Way in Berkeley, with AB 413 daylighting, median-trap protocols, an interactive dashboard, and a mobile-friendly WebGL 3D simulator."
 ---
 
 <style>
@@ -258,14 +258,6 @@ summary: "Merging a street-name split in Berkeley's crash database doubles Sacra
   max-width: 220px;
 }
 
-.sb-quote {
-  border-left: 2px solid #d8d2c0;
-  padding: 0.15rem 0 0.15rem 1rem;
-  margin: 1rem 0;
-  font-style: italic;
-  color: #3a3731;
-}
-
 @media (max-width: 1000px) {
   .sb-launch-grid,
   .sb-callout,
@@ -299,7 +291,7 @@ If you want to jump straight into the interactive tools—both designed for phon
   <a class="sb-launch-card primary" href="/sacramento-bancroft/simulator.html">
     <span class="sb-launch-eyebrow">Interactive WebGL · Mobile-Friendly</span>
     <span class="sb-launch-title">Launch 3D Accident Simulator →</span>
-    <span class="sb-launch-desc">8 real-world &amp; corridor scenarios, corrected 2022 stroller arc, multi-car median trap &amp; Allston shark’s-teeth rule, ✗/✓ guidance, Day/Dusk/Night.</span>
+    <span class="sb-launch-desc">8 real-world &amp; corridor scenarios, 2022 stroller collision, multi-car median trap &amp; Allston shark’s-teeth rule, ✗/✓ guidance, Day/Dusk/Night.</span>
   </a>
   <a class="sb-launch-card" href="/sacramento-bancroft/dashboard.html">
     <span class="sb-launch-eyebrow">5-Tab Data Explorer · Mobile-Friendly</span>
@@ -309,11 +301,8 @@ If you want to jump straight into the interactive tools—both designed for phon
 </div>
 
 <div class="sb-callout">
-  <div class="sb-callout-title">Two Hidden Findings in Berkeley’s Own Public Data</div>
-  <ol>
-    <li><strong>Street-name splitting bug:</strong> BPD’s Transparency Hub splits this intersection across <code>Bancroft Way &amp; Sacramento Street</code> (23 reports, 2018–2026) and <code>Bancroft Wy &amp; Sacramento Street</code> (18 reports, 2012–2019; +1 in 2011). Merging them doubles the visible crash count to <strong>41 (42 incl. 2011)</strong>—<strong>tied #5 on the entire Sacramento Street corridor</strong>, behind Ashby (130), University (84), Alcatraz (75), and Dwight (66).</li>
-    <li><strong>Pending late-2026 crash surge:</strong> Because BPD takes up to ~3 months to publish reviewed reports, the official dashboard stops at <strong>Oct 1, 2026 (4 crashes)</strong>. Live BPD/BFD dispatch records (<code>berkeleycrime.com</code>) show <strong>6 additional distinct collision calls</strong> in 2026—including an <code>1181</code> Injury Accident on Dec 10, 2026 (1:44 PM) and an <code>1183</code> Unknown Injury Accident on Dec 19, 2026 (10:24 AM).</li>
-  </ol>
+  <div class="sb-callout-title">Pending Late-2026 Crash Surge</div>
+  <p style="margin:0;width:100% !important;">Because BPD takes up to ~3 months to publish reviewed reports, the official dashboard stops at <strong>Oct 1, 2026 (4 crashes)</strong>. Live BPD/BFD dispatch records (<code>berkeleycrime.com</code>) show <strong>6 additional distinct collision calls</strong> in 2026—including an <code>1181</code> Injury Accident on Dec 10, 2026 (1:44 PM) and an <code>1183</code> Unknown Injury Accident on Dec 19, 2026 (10:24 AM).</p>
 </div>
 
 ## Executive summary
@@ -556,59 +545,43 @@ Severity totals break down as **1 Fatal** (2.4%), **1 Serious Injury** (2.4%), *
     <thead>
       <tr>
         <th>Primary Collision Factor (CA Vehicle Code)</th>
-        <th class="num">2012–19 “Wy” (18)</th>
-        <th class="num">2018–26 “Way” (23)</th>
-        <th class="num">Combined (41)</th>
+        <th class="num">Collisions (41)</th>
         <th class="num">Share</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td>Unsafe Turning / Moving (<code>VC 22107</code>)</td>
-        <td class="num">6</td>
-        <td class="num">5</td>
         <td class="num"><strong>11</strong></td>
         <td class="num"><strong>26.8%</strong></td>
       </tr>
       <tr>
         <td><strong>Fail to Yield — Entering Through Hwy (<code>VC 21802(a)</code>)</strong></td>
-        <td class="num">1</td>
-        <td class="num"><strong>7 (30.4%)</strong></td>
         <td class="num"><strong>8</strong></td>
         <td class="num"><strong>19.5%</strong></td>
       </tr>
       <tr>
         <td>Unsafe Speed (<code>VC 22350</code>)</td>
-        <td class="num">5</td>
-        <td class="num">2</td>
         <td class="num"><strong>7</strong></td>
         <td class="num"><strong>17.1%</strong></td>
       </tr>
       <tr>
         <td>DUI — Alcohol (<code>VC 23152(a)</code>)</td>
-        <td class="num">2</td>
-        <td class="num">2</td>
         <td class="num"><strong>4</strong></td>
         <td class="num"><strong>9.8%</strong></td>
       </tr>
       <tr>
         <td>Fail to Yield to Ped in Crosswalk (<code>VC 21950(a)</code>)</td>
-        <td class="num">1</td>
-        <td class="num">2</td>
         <td class="num"><strong>3</strong></td>
         <td class="num"><strong>7.3%</strong></td>
       </tr>
       <tr>
         <td>Failure to Stop at Stop Sign (<code>VC 22450(a)</code>)</td>
-        <td class="num">1</td>
-        <td class="num">2</td>
         <td class="num"><strong>3</strong></td>
         <td class="num"><strong>7.3%</strong></td>
       </tr>
       <tr>
         <td>Other (<code>VC 21658a</code>, <code>21750</code>, <code>22106</code>, <code>21800a</code>, Unknown)</td>
-        <td class="num">2</td>
-        <td class="num">3</td>
         <td class="num"><strong>5</strong></td>
         <td class="num"><strong>12.2%</strong></td>
       </tr>
@@ -638,7 +611,7 @@ All BPD ArcGIS dashboard timestamps are stored in UTC and were converted to `Ame
 
 Sacramento Street is a designated **Vision Zero High-Injury Street** (84% of Berkeley’s severe and fatal crashes occur on just 15% of streets) and one of the 2020 Pedestrian Plan’s **top 10 High-Priority Corridors**. Berkeley’s Vision Zero StoryMap also places a **Severe Injury Pedestrian Crash point directly at Sacramento St &amp; Bancroft Way** (2010–2019 SWITRS).
 
-Merging BPD’s street-name spelling variants across 2012–Oct 2026 ranks the corridor as: Ashby (**130**), University (**84**), Alcatraz (**75**), Dwight (`37+29=`**66**), Cedar (**41**), **Bancroft (`23+18=`41)**, Allston (`14+18=`**32**), Russell (**25**), Blake (**24**), and Oregon (**22**).
+Across 2012–Oct 2026, Sacramento Street corridor totals rank: Ashby (**130**), University (**84**), Alcatraz (**75**), Dwight (**66**), Cedar (**41**), **Bancroft (41, tied #5)**, Allston (**32**), Russell (**25**), Blake (**24**), and Oregon (**22**).
 
 Yet in the **Sept 29, 2026 Council Item** submitting a &#36;10M ACTC/OBAG 4 grant (+ &#36;4.29M Measure FF match) for the **Sacramento Crossings Improvement Project** (*17,000+ ADT; 246 injury/fatal crashes in 12 yrs; 47% ped/bike KSI*), the project boundary starts at **Channing Way—one block south of Bancroft Way**. That leaves Bancroft excluded from new signalization, median diverters, and bulb-outs.
 
@@ -740,7 +713,7 @@ For an **eastbound Bancroft driver stopped to turn right (south) onto SB Sacrame
 
 Older California boulevards built before modern SUVs and crew-cab pickups often have ~18–24 ft medians; Sacramento Street measures **~22.3 ft (6.8 m)** curb-to-curb at Bancroft Way. Modern traffic engineering (`CA MUTCD` / `AASHTO`) treats any median narrower than **30 feet (9.1 m)** as a ***single intersection*, not two independent vehicle storage zones**.{{< sidenote >}}A mid-size sedan (15–16 ft) with a stop-bar setback barely fits inside 22 ft. An SUV (16.5–17.5 ft) or pickup (18–19+ ft) overhangs live Sacramento lanes.{{< /sidenote >}}
 
-That is why **`VC 21802(a)` (failure to yield entering through highway)** jumped from **5.6%** in the 2012–19 `"Wy"` subset to **30.4%** in the 2018–26 `"Way"` subset.
+That is why **`VC 21802(a)` (failure to yield entering through highway)** is now the intersection’s second-leading primary collision factor (**8 of 41, 19.5%**), concentrated heavily in recent years.
 
 ### Protocol when 2–3 NB cars want to turn left (Sacramento → WB Bancroft)
 
@@ -803,21 +776,11 @@ Slow and yield at the shark’s teeth to oncoming arterial traffic, cyclists, an
   </table>
 </div>
 
-## 8. Oct 4, 2022 stroller trajectory verification note
-
-*The Berkeley Scanner* (Oct 4, 2022) reports verbatim:
-
-<div class="sb-quote">
-  “The 35-year-old woman was pushing a 2-year-old child in a stroller, heading west on Bancroft Way at Sacramento Street, when a driver struck them in the crosswalk, police said. The driver was also on Bancroft and was turning south onto Sacramento when the collision happened just before 3:30 p.m.”
-</div>
-
-An earlier draft of the 3D simulator mistakenly had the westbound SUV begin its left turn early into the *northbound* (east-side) lanes. **That has been corrected:** the verified right-hand-drive maneuver for a **WB Bancroft → SB Sacramento left turn** crosses the NB lanes and the ~22 ft median break first, then executes a realistic circular-arc turn south into the **SB lanes**—striking the nanny and stroller on the **west half of the south crosswalk (after they had crossed the median)**. *(An alternate EB Bancroft → right-turn-south path would likewise place impact on the west half of the south crosswalk; the police summary does not specify approach lane beyond “on Bancroft and was turning south.”)*
-
 <div class="sb-launch-grid">
   <a class="sb-launch-card primary" href="/sacramento-bancroft/simulator.html">
     <span class="sb-launch-eyebrow">Try the Interactive Model</span>
     <span class="sb-launch-title">Explore All 8 Scenarios in 3D →</span>
-    <span class="sb-launch-desc">Includes corrected 2022 stroller arc, 3-car median stacking, Allston shark’s teeth, and proposed safety upgrades.</span>
+    <span class="sb-launch-desc">Includes the 2022 stroller collision, 3-car median stacking, Allston shark’s teeth, and proposed safety upgrades.</span>
   </a>
   <a class="sb-launch-card" href="/sacramento-bancroft/dashboard.html">
     <span class="sb-launch-eyebrow">Inspect the Underlying Data</span>
@@ -826,7 +789,7 @@ An earlier draft of the 3D simulator mistakenly had the westbound SUV begin its 
   </a>
 </div>
 
-## 9. Sources &amp; data limitations
+## 8. Sources &amp; data limitations
 
 * **BPD Transparency Hub ArcGIS Dashboard** (`bit.ly/bpd-transparency`): 41 formal reports (2012–Oct 1, 2026) + 1 unextracted 2011 record. Granular injury severity began in 2023. Review lag is up to ~3 months.
 * **BerkeleyCrime.com Public CAD Archive**: Live &amp; historical BPD/BFD calls (Dec 13, 2025–Dec 19, 2026). Dispatch call codes (`1181` / `1183`) reflect initial triage, not final verified injury outcomes.
