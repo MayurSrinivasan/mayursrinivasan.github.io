@@ -1229,36 +1229,59 @@
     };
   }
 
-  // Precomputed physically accurate turning paths (R ≈ 6.0–6.7m!)
-  // 1. WB Bancroft -> SB Sacramento left turn (crosses NB lanes & median FIRST!)
-  const PATH_STROLLER_TURN = makePath([
-    [26, bz(26) + WB_LANE],
-    [1.6, bz(1.6) + WB_LANE],
-    ...arcPts(1.6, bz(1.6) + WB_LANE + 6.7, 6.7, -Math.PI/2 + SKEW_ANGLE, -Math.PI, 20),
-    [SB_FAST, bz(SB_FAST) + XWALK_V - 1.5],
-    [SB_FAST, bz(SB_FAST) + XWALK_V + 1.0],
-  ]);
+  // Precomputed mathematically exact C1 tangent-continuous turning paths (maxΔ <= 4°, ZERO reversal/slip!)
+  // 1. WB Bancroft -> SB Sacramento left turn (crosses NB lanes & median FIRST, R = 6.7m)
+  const PATH_STROLLER_TURN = (() => {
+    const r = 6.7;
+    const x0 = SB_FAST + r * (1 - Math.sin(SKEW_ANGLE));
+    const cx = SB_FAST + r;
+    const cz = bz(x0) + WB_LANE + r * Math.cos(SKEW_ANGLE);
+    return makePath([
+      [26, bz(26) + WB_LANE],
+      [x0, bz(x0) + WB_LANE],
+      ...arcPts(cx, cz, r, -Math.PI/2 - SKEW_ANGLE, -Math.PI, 24),
+      [SB_FAST, bz(SB_FAST) + XWALK_V + 1.0],
+    ]);
+  })();
   // 2. NB Sacramento (x=5.1) -> WB Bancroft (v=-1.5) left turn (R = 6.2m)
-  const PATH_NB_LEFT_WB = makePath([
-    [NB_FAST, 42],
-    [NB_FAST, 4.7],
-    ...arcPts(NB_FAST - 6.2, 4.7, 6.2, 0, -Math.PI/2 - SKEW_ANGLE, 20),
-    [-26, bz(-26) + WB_LANE],
-  ]);
+  const PATH_NB_LEFT_WB = (() => {
+    const r = 6.2;
+    const cx = NB_FAST - r;
+    const xEnd = cx - r * Math.sin(SKEW_ANGLE);
+    const cz = bz(xEnd) + WB_LANE + r * Math.cos(SKEW_ANGLE);
+    return makePath([
+      [NB_FAST, 42],
+      [NB_FAST, cz],
+      ...arcPts(cx, cz, r, 0, -Math.PI/2 - SKEW_ANGLE, 24),
+      [-26, bz(-26) + WB_LANE],
+    ]);
+  })();
   // 3. SB Sacramento (x=-5.1) -> EB Allston (v=+1.5) left turn (R = 6.0m) AT ALLSTON_Z (1 block north!)
-  const PATH_SB_LEFT_EB = makePath([
-    [SB_FAST, ALLSTON_Z - 40],
-    [SB_FAST, ALLSTON_Z - 4.5],
-    ...arcPts(SB_FAST + 6.0, ALLSTON_Z - 4.5, 6.0, Math.PI, Math.PI/2 - SKEW_ANGLE, 20),
-    [28, ALLSTON_Z + bz(28) + EB_LANE],
-  ]);
+  const PATH_SB_LEFT_EB = (() => {
+    const r = 6.0;
+    const cx = SB_FAST + r;
+    const xEnd = cx + r * Math.sin(SKEW_ANGLE);
+    const cz = ALLSTON_Z + bz(xEnd) + EB_LANE - r * Math.cos(SKEW_ANGLE);
+    return makePath([
+      [SB_FAST, ALLSTON_Z - 40],
+      [SB_FAST, cz],
+      ...arcPts(cx, cz, r, Math.PI, Math.PI/2 - SKEW_ANGLE, 24),
+      [28, ALLSTON_Z + bz(28) + EB_LANE],
+    ]);
+  })();
   // 4. EB Bancroft (v=+1.5) -> SB Sacramento (x=-8.5) right turn (R = 6.0m, tangent-aligned!)
-  const PATH_EB_RIGHT_SB = makePath([
-    [-28, bz(-28) + EB_LANE],
-    [-14.5, bz(-14.5) + EB_LANE],
-    ...arcPts(-14.5, bz(-14.5) + EB_LANE + 6.0, 6.0, -Math.PI/2 + SKEW_ANGLE, 0, 20),
-    [SB_SLOW, 30],
-  ]);
+  const PATH_EB_RIGHT_SB = (() => {
+    const r = 6.0;
+    const cx = SB_SLOW - r;
+    const x0 = cx - r * Math.sin(SKEW_ANGLE);
+    const cz = bz(x0) + EB_LANE + r * Math.cos(SKEW_ANGLE);
+    return makePath([
+      [-28, bz(-28) + EB_LANE],
+      [x0, bz(x0) + EB_LANE],
+      ...arcPts(cx, cz, r, -Math.PI/2 - SKEW_ANGLE, 0, 24),
+      [SB_SLOW, 30],
+    ]);
+  })();
 
   // =========================================================================
   // 6. HIGH-LEVEL 3D OBJECT DRAW HELPERS
@@ -1893,20 +1916,19 @@
       date: "Corridor Issue",
       pcf: "22 ft Gap Overflow",
       timeMode: "day",
-      duration: 9.0,
+      duration: 11.0,
       impactT: 0.72,
       desc: "Shows what happens when 3 NB cars try to turn left onto WB Bancroft: Car #1 fills the 22-ft median, Car #2 follows mid-arc blocking NB Lane 1 & the crosswalk, Car #3 queues behind in the live fast lane.",
-      upgradeNote: "Right Way: 1 car max inside the gap — Cars #2 & #3 wait straight in NB Lane 1 BEFORE the south crosswalk until the median clears.",
+      upgradeNote: "Right Way: 1 car max inside the gap — Car #1 stops at the median STOP sign to check SB traffic while #2 & #3 wait straight BEFORE the south crosswalk until it clears.",
       cam: "sat",
       actors(t, up) {
-        const p = clamp(t / 9.0, 0, 1);
-        // Key arc distances along PATH_NB_LEFT_WB:
-        // straight segment NB [42 -> 4.7] = 37.3m; 90° arc (R=6.2m) = 9.74m -> ends inside median at s ≈ 47.0m
-        const sStopMedian = 47.6; // Car #1 fills median break
-        const sTailgate   = 41.2; // Car #2 stuck mid-arc across crosswalk & NB Lane 1!
+        const p = clamp(t / 11.0, 0, 1);
+        // Key arc distances along fixed PATH_NB_LEFT_WB (len = 71.94m):
+        const sStopMedian = 45.6; // center x ≈ +0.14 (front bumper behind -3.0 stop bar, rear inside +3.4 median!)
+        const sTailgate   = 40.4; // Car #2 stuck mid-arc across crosswalk & NB Lane 1!
         const sBeforeXwk  = 29.8; // Safe wait line BEFORE south crosswalk (z ≈ 12.2)!
         if (!up) {
-          const c1 = samplePath(PATH_NB_LEFT_WB, p < 0.34 ? lerp(18, sStopMedian, smooth(p / 0.34)) : sStopMedian);
+          const c1 = samplePath(PATH_NB_LEFT_WB, p < 0.34 ? lerp(18, sStopMedian + 1.0, smooth(p / 0.34)) : sStopMedian + 1.0);
           const c2 = samplePath(PATH_NB_LEFT_WB, p < 0.48 ? lerp(10, sTailgate, smooth(clamp((p - 0.12) / 0.36, 0, 1))) : sTailgate);
           const c3 = samplePath(PATH_NB_LEFT_WB, p < 0.62 ? lerp(2, sTailgate - 7.4, smooth(clamp((p - 0.24) / 0.38, 0, 1))) : sTailgate - 7.4);
           const sbZ = lerp(-56, 38, p);
@@ -1932,26 +1954,58 @@
             sightline: { from:[c2.x, 1.35, c2.z], to:[SB_FAST, 1.3, sbZ], alert: p > 0.40 },
           };
         } else {
-          // RIGHT WAY (VC 22526): Car #1 clears smoothly along full arc; #2 waits straight BEFORE crosswalk, then turns!
-          const c1 = samplePath(PATH_NB_LEFT_WB, lerp(18, PATH_NB_LEFT_WB.len, smooth(clamp(p / 0.54, 0, 1))));
-          const c2s = p < 0.42
-            ? lerp(10, sBeforeXwk, smooth(p / 0.42))
-            : lerp(sBeforeXwk, sStopMedian + 3.5, smooth(clamp((p - 0.42) / 0.54, 0, 1)));
+          // RIGHT WAY (VC 22526 + Median STOP sign):
+          // 1) Green Car #1 enters median, makes FULL STOP at median STOP bar while SB traffic passes, then clears west!
+          // 2) Blue SUV #2 waits straight BEFORE south crosswalk until #1 leaves the median, then stops at median STOP sign!
+          let c1s, c1Brake = false, c2s, c2Brake = false, c3s, spd = 12, ttiTxt = "1 AT A TIME", stTxt = "Queue Clear", mkr;
+          if (p < 0.24) {
+            c1s = lerp(18, sStopMedian, 1 - Math.pow(1 - p / 0.24, 2));
+            c1Brake = p > 0.12;
+            c2s = lerp(10, sBeforeXwk, smooth(p / 0.24));
+            c2Brake = p > 0.14;
+            c3s = lerp(2, sBeforeXwk - 7.6, smooth(p / 0.24));
+            mkr = { x: samplePath(PATH_NB_LEFT_WB, c2s).x, y: 3.1, z: samplePath(PATH_NB_LEFT_WB, c2s).z, ok: true, text: "✓ WAIT HERE" };
+          } else if (p < 0.48) {
+            c1s = sStopMedian; c1Brake = true; spd = 0; ttiTxt = "MEDIAN STOP"; stTxt = "Yielding to SB";
+            c2s = sBeforeXwk; c2Brake = true;
+            c3s = sBeforeXwk - 7.6;
+            const c1p = samplePath(PATH_NB_LEFT_WB, c1s);
+            mkr = { x: c1p.x, y: 3.1, z: c1p.z, ok: true, text: "✓ FULL STOP" };
+          } else if (p < 0.76) {
+            const q1 = (p - 0.48) / 0.28;
+            c1s = lerp(sStopMedian, PATH_NB_LEFT_WB.len, smooth(q1));
+            const q2 = clamp((p - 0.54) / 0.22, 0, 1);
+            c2s = lerp(sBeforeXwk, sStopMedian, 1 - Math.pow(1 - q2, 2));
+            c2Brake = p < 0.54 || q2 > 0.5;
+            c3s = lerp(sBeforeXwk - 7.6, sBeforeXwk, smooth(q2));
+            ttiTxt = "CLEAR & GO"; stTxt = "1 Car Clears";
+            const c2p = samplePath(PATH_NB_LEFT_WB, c2s);
+            mkr = { x: c2p.x, y: 3.1, z: c2p.z, ok: true, text: p < 0.54 ? "✓ WAIT HERE" : "✓ ENTER NEXT" };
+          } else {
+            c1s = PATH_NB_LEFT_WB.len;
+            c2s = sStopMedian; c2Brake = true; spd = 0; ttiTxt = "MEDIAN STOP"; stTxt = "Car #2 Stopped";
+            c3s = sBeforeXwk;
+            const c2p = samplePath(PATH_NB_LEFT_WB, c2s);
+            mkr = { x: c2p.x, y: 3.1, z: c2p.z, ok: true, text: "✓ FULL STOP" };
+          }
+          const c1 = samplePath(PATH_NB_LEFT_WB, c1s);
           const c2 = samplePath(PATH_NB_LEFT_WB, c2s);
-          const c3 = samplePath(PATH_NB_LEFT_WB, p < 0.65 ? lerp(2, sBeforeXwk - 7.6, smooth(p / 0.65)) : sBeforeXwk - 7.6);
+          const c3 = samplePath(PATH_NB_LEFT_WB, c3s);
+          const sbZ = lerp(-58, 46, clamp(p / 0.60, 0, 1));
           return {
             rrfb: false, sigNS: "G", sigEW: "R", pedWalk: false,
             keepCurrentGeom: true,
             flashImpact: false,
-            speedMph: 14,
-            tti: "1 AT A TIME",
-            status: "Queue Clear",
-            verdict: { ok: true, title: "RIGHT WAY — WAIT BEFORE CROSSWALK", sub: "Only 1 car uses the 22-ft gap; #2 & #3 wait straight in NB lane until it clears" },
-            marker3d: { x: c2.x, y: 3.1, z: c2.z, ok: true, text: "✓ WAIT HERE" },
+            speedMph: spd,
+            tti: ttiTxt,
+            status: stTxt,
+            verdict: { ok: true, title: "RIGHT WAY — STOP AT MEDIAN & QUEUE BEHIND", sub: "Car #1 stops at median STOP sign for SB traffic; #2 & #3 wait straight before crosswalk" },
+            marker3d: mkr,
             units: [
-              { role:"primary", kind:"sedan", x:c1.x, z:c1.z, yaw:c1.yaw, color:"#16a34a" },
-              { role:"other",   kind:"suv",   x:c2.x, z:c2.z, yaw:c2.yaw, color:"#0284c7", braking: p < 0.44 },
+              { role:"primary", kind:"sedan", x:c1.x, z:c1.z, yaw:c1.yaw, color:"#16a34a", braking: c1Brake },
+              { role:"other",   kind:"suv",   x:c2.x, z:c2.z, yaw:c2.yaw, color:"#0284c7", braking: c2Brake },
               { role:"other",   kind:"sedan", x:c3.x, z:c3.z, yaw:c3.yaw, color:"#64748b", braking:true },
+              { role:"ambient", kind:"pickup", x:SB_FAST, z:sbZ, yaw:0, color:"#1e3a8a" },
             ],
             sightline: null,
           };
