@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sacramento St &amp; Bancroft Way — 3D Intersection &amp; Accident Simulator</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    #viewport {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .scen-strip::-webkit-scrollbar,
+    .mobile-scroll::-webkit-scrollbar { height: 4px; }
+    .scen-strip::-webkit-scrollbar-thumb,
+    .mobile-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    .hud-glass {
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    input[type="range"].scrub {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].scrub::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--border) 90%, transparent);
+    }
+    input[type="range"].scrub::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      margin-top: -6px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    }
+    /* Mobile-first: give phones a 100% unobstructed 3D canvas! */
+    @media (max-width: 639px) {
+      #sim-shell { display: flex; flex-direction: column; }
+      #cam-controls {
+        position: static !important;
+        order: 1;
+        max-width: 100% !important;
+        width: 100%;
+        align-items: stretch !important;
+        padding: 6px 8px;
+        gap: 6px !important;
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
+      }
+      #cam-controls > div {
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+      }
+      #cam-controls button { white-space: nowrap; flex-shrink: 0; padding: 6px 10px !important; }
+      #viewport { order: 2; height: 340px !important; }
+      #verdict-banner {
+        position: static !important;
+        transform: none !important;
+        order: 3;
+        max-width: 100% !important;
+        width: auto;
+        margin: 8px 8px 0 8px;
+        flex-wrap: wrap;
+        backdrop-filter: none !important;
+      }
+      #playback-bar { order: 4; }
+      #info-card {
+        position: static !important;
+        order: 5;
+        max-width: 100% !important;
+        width: 100%;
+        border: none !important;
+        border-top: 1px solid var(--border) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 10px 12px !important;
+        backdrop-filter: none !important;
+      }
+      #toggle-card { display: none; }
+      #info-card-body { display: block !important; }
+    }
+  </style>
+  <meta property="og:title" content="Sacramento St &amp; Bancroft Way — 3D Accident Simulator" />
+  <meta property="og:description" content="Interactive WebGL 3D intersection model and crash simulator grounded in satellite imagery and Berkeley public records." />
+  <meta property="og:type" content="website" />
+
+<style id="gh-pages-theme">
+  :root, [data-theme="light"] {
+    --background: #f8fafc;
+    --content: #ffffff;
+    --card: #ffffff;
+    --sidebar: #f1f5f9;
+    --card-border: #e2e8f0;
+    --border: #cbd5e1;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --placeholder: #64748b;
+    --code-foreground: #be123c;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --secondary: #e2e8f0;
+    --secondary-foreground: #0f172a;
+    --accent: #e2e8f0;
+    --link: #2563eb;
+    --success: #16a34a;
+    --warning: #d97706;
+    --error: #dc2626;
+    --chart-1: #2563eb;
+    --chart-2: #d97706;
+    --chart-3: #64748b;
+    --chart-4: #059669;
+    --chart-5: #7c3aed;
+    --chart-6: #db2777;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --background: #0b111a;
+      --content: #111827;
+      --card: #131c29;
+      --sidebar: #0f172a;
+      --card-border: #1e293b;
+      --border: #283548;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #fda4af;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e293b;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #f59e0b;
+      --chart-3: #64748b;
+      --chart-4: #10b981;
+      --chart-5: #a78bfa;
+      --chart-6: #f472b6;
+      color-scheme: dark;
+    }
+  }
+  [data-theme="dark"] {
+    --background: #0b111a;
+    --content: #111827;
+    --card: #131c29;
+    --sidebar: #0f172a;
+    --card-border: #1e293b;
+    --border: #283548;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --placeholder: #64748b;
+    --code-foreground: #fda4af;
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --secondary: #1e293b;
+    --secondary-foreground: #f1f5f9;
+    --accent: #1e293b;
+    --link: #60a5fa;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #ef4444;
+    --chart-1: #3b82f6;
+    --chart-2: #f59e0b;
+    --chart-3: #64748b;
+    --chart-4: #10b981;
+    --chart-5: #a78bfa;
+    --chart-6: #f472b6;
+    color-scheme: dark;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-nav-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .site-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .site-nav-links::-webkit-scrollbar { display: none; }
+  .site-nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--muted-foreground);
+    border: 1px solid transparent;
+    transition: 0.15s ease;
+  }
+  .site-nav-link:hover { color: var(--foreground); background: var(--accent); }
+  .site-nav-link.active {
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+  .theme-toggle-btn {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 13px;
+    cursor: pointer;
+    line-height: 1;
+  }
+</style>
+<script>
+  (function() {
+    try {
+      const saved = localStorage.getItem("sb_theme");
+      if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+    } catch (e) {}
+  })();
+  function toggleSiteTheme() {
+    const cur = document.documentElement.getAttribute("data-theme")
+      || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("sb_theme", next); } catch (e) {}
+    const btn = document.getElementById("site-theme-btn");
+    if (btn) btn.textContent = next === "dark" ? "Light" : "Dark";
+    window.dispatchEvent(new Event("themechange"));
+  }
+  document.addEventListener("DOMContentLoaded", function() {
+    const cur = document.documentElement.getAttribute("data-theme")
+      || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const btn = document.getElementById("site-theme-btn");
+    if (btn) btn.textContent = cur === "dark" ? "Light" : "Dark";
+  });
+</script>
+
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+<nav class="site-nav" aria-label="Site navigation">
+  <div class="site-nav-inner">
+    <div class="site-nav-links">
+      <a href="/posts/sacramento-bancroft-crashes/" class="site-nav-link">Report</a>
+      <a href="/sacramento-bancroft/dashboard.html" class="site-nav-link">Dashboard</a>
+      <a href="/sacramento-bancroft/simulator.html" class="site-nav-link active">3D Simulator</a>
+    </div>
+    <button id="site-theme-btn" type="button" class="theme-toggle-btn" onclick="toggleSiteTheme()" aria-label="Toggle color theme">Theme</button>
+  </div>
+</nav>
+
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-3 space-y-3">
+
+    <!-- Top Header & Primary Controls -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)] leading-snug">
+            Sacramento St &amp; Bancroft Way — 3D Accident Simulator
+          </h1>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+            37.8658°N, 122.2815°W · Berkeley, CA
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-snug">
+          Grounded in satellite imagery, OSM z19, Mar 2025 Street View &amp; City of Berkeley public crash records (2012–Dec 19, 2026)
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <!-- Layout Mode Switch -->
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+          <button id="layout-current" class="px-2.5 py-1.5 sm:py-1 rounded-md font-semibold transition cursor-pointer bg-[var(--error)] text-[var(--primary-foreground)]">
+            Current (RRFB)
+          </button>
+          <button id="layout-upgrade" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            Safety Upgrade
+          </button>
+        </div>
+        <!-- Lighting Mode -->
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs" title="Time of Day Lighting">
+          <button data-time="day" class="time-btn px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md cursor-pointer font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Day</button>
+          <button data-time="dusk" class="time-btn px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md cursor-pointer text-[var(--muted-foreground)]">Dusk</button>
+          <button data-time="night" class="time-btn px-2.5 py-1.5 sm:px-2 sm:py-1 rounded-md cursor-pointer text-[var(--muted-foreground)]">Night</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3D Viewport Container -->
+    <section id="sim-shell" class="relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shadow-sm">
+      <div id="viewport" class="relative w-full h-[340px] sm:h-[560px] lg:h-[600px]">
+        <canvas id="glcanvas" class="block w-full h-full"></canvas>
+
+        <!-- Projected 3D Labels Overlay -->
+        <div id="labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Mobile-only tiny touch hint -->
+        <div class="hud-glass sm:hidden absolute bottom-2 left-2 px-2 py-0.5 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] z-10 pointer-events-none">
+          1-finger orbit · Pinch zoom
+        </div>
+
+        <!-- Bottom-Left Drag Hint (Desktop) -->
+        <div class="hud-glass hidden sm:flex items-center gap-2 absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-md border border-[var(--border)] text-xs text-[var(--muted-foreground)] z-10 pointer-events-none">
+          <span>Drag: Orbit</span><span>·</span><span>Scroll/Pinch: Zoom</span><span>·</span><span>Right/Shift-Drag: Pan</span><span>·</span><span>Double-Click: Reset</span>
+        </div>
+
+        <!-- Bottom-Right Compass Rose (reflects real ~5° Sacramento tilt) -->
+        <div class="hud-glass absolute bottom-2 right-2 sm:bottom-2.5 sm:right-2.5 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--border)] flex items-center justify-center shadow-md z-10 pointer-events-none">
+          <svg id="compass-svg" viewBox="0 0 44 44" class="w-8 h-8 sm:w-9 sm:h-9">
+            <circle cx="22" cy="22" r="19" fill="none" stroke="var(--border)" stroke-width="1"/>
+            <polygon points="22,5 26,22 22,19 18,22" fill="var(--error)"/>
+            <polygon points="22,39 26,22 22,25 18,22" fill="var(--muted-foreground)"/>
+            <text x="22" y="14" text-anchor="middle" font-size="9" font-weight="700" fill="var(--foreground)">N</text>
+          </svg>
+        </div>
+
+        <!-- WebGL Fallback Message -->
+        <div id="webgl-error" class="hidden absolute inset-0 flex items-center justify-center bg-[var(--card)] p-6 text-center z-50">
+          <div class="max-w-md space-y-2">
+            <div class="text-base font-bold text-[var(--error)]">WebGL Unavailable</div>
+            <p class="text-xs text-[var(--muted-foreground)]">This 3D simulator requires WebGL hardware or software rendering. Try opening it in a modern Chromium, Safari, or Firefox tab.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Left Scenario Telemetry Card (floats on desktop, stacks cleanly below playback on mobile) -->
+      <div id="info-card" class="hud-glass sm:absolute sm:top-2.5 sm:left-2.5 sm:max-w-[330px] rounded-lg border border-[var(--border)] p-2.5 shadow-md space-y-1.5 text-xs z-20">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="sc-badge" class="inline-flex items-center px-1.5 py-0.5 rounded font-semibold text-xs bg-[var(--error)]/15 text-[var(--error)]">FATAL</span>
+              <span id="sc-src" class="text-[var(--muted-foreground)] font-mono">Verified Record</span>
+            </div>
+            <h2 id="sc-title" class="font-bold text-[var(--foreground)] leading-tight mt-0.5">Apr 4, 2014 · Senior Ped Crossing</h2>
+          </div>
+          <button id="toggle-card" class="shrink-0 px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer text-xs" title="Collapse/Expand">–</button>
+        </div>
+        <div id="info-card-body" class="space-y-1.5">
+          <p id="sc-desc" class="text-[var(--muted-foreground)] leading-snug"></p>
+          <div id="sc-telemetry" class="grid grid-cols-3 gap-1.5 pt-1 border-t border-[var(--border)] font-mono tabular-nums">
+            <div>
+              <div class="text-[var(--muted-foreground)]">Speed</div>
+              <div id="tel-speed" class="font-bold text-[var(--foreground)]">32 mph</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">Impact</div>
+              <div id="tel-tti" class="font-bold text-[var(--warning)]">T-2.1s</div>
+            </div>
+            <div>
+              <div class="text-[var(--muted-foreground)]">Status</div>
+              <div id="tel-status" class="font-bold text-[var(--error)]">Unprotected</div>
+            </div>
+          </div>
+          <div id="sc-upgrade-note" class="hidden pt-1 border-t border-[var(--border)] text-[var(--success)] font-medium leading-snug"></div>
+        </div>
+      </div>
+
+      <!-- Top-Right Camera Presets & Overlays (scroll strip above canvas on mobile, floats top-right on desktop) -->
+      <div id="cam-controls" class="sm:absolute sm:top-2.5 sm:right-2.5 flex flex-col items-end gap-1.5 z-20">
+        <div class="hud-glass mobile-scroll rounded-lg border border-[var(--border)] p-1 flex flex-wrap justify-end gap-1 text-xs shadow-md">
+          <button data-cam="drone" class="cam-btn px-2 py-1 rounded cursor-pointer font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Drone</button>
+          <button data-cam="sat" class="cam-btn px-2 py-1 rounded cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Top-Down</button>
+          <button data-cam="driver" class="cam-btn px-2 py-1 rounded cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Driver POV</button>
+          <button data-cam="ped" class="cam-btn px-2 py-1 rounded cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Ped/Bike</button>
+          <button data-cam="median" class="cam-btn px-2 py-1 rounded cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Median Trap</button>
+          <button data-cam="chase" class="cam-btn px-2 py-1 rounded cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Chase</button>
+        </div>
+        <div class="hud-glass mobile-scroll rounded-lg border border-[var(--border)] p-1 flex flex-wrap justify-end gap-1 text-xs shadow-md">
+          <button id="ov-sight" class="ov-btn px-2 py-0.5 rounded cursor-pointer font-medium bg-[var(--warning)]/20 text-[var(--warning)] border border-[var(--warning)]/40">Sightlines</button>
+          <button id="ov-trap" class="ov-btn px-2 py-0.5 rounded cursor-pointer font-medium bg-[var(--error)]/15 text-[var(--error)] border border-[var(--error)]/30">Median Trap</button>
+          <button id="ov-pins" class="ov-btn px-2 py-0.5 rounded cursor-pointer text-[var(--muted-foreground)] border border-transparent hover:border-[var(--border)]">47 Crash Pins</button>
+          <button id="ov-labels" class="ov-btn px-2 py-0.5 rounded cursor-pointer font-medium bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">Labels</button>
+        </div>
+      </div>
+
+      <!-- Big Visual Verdict Banner (✗ Wrong vs ✓ Right Way — stacks below canvas on mobile!) -->
+      <div id="verdict-banner" class="hidden hud-glass sm:absolute sm:bottom-[104px] sm:left-1/2 sm:-translate-x-1/2 z-30 rounded-xl border-2 px-3 py-2 shadow-lg flex items-center gap-2.5 sm:max-w-[540px]">
+        <div id="verdict-icon" class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-black text-lg text-white shadow"></div>
+        <div class="min-w-0 flex-1 text-xs leading-tight">
+          <div id="verdict-title" class="font-extrabold tracking-tight"></div>
+          <div id="verdict-sub" class="text-[var(--muted-foreground)] mt-0.5"></div>
+        </div>
+        <div class="shrink-0 flex gap-1 sm:pl-2 sm:border-l sm:border-[var(--border)] w-full sm:w-auto pt-1 sm:pt-0">
+          <button id="vd-wrong" class="flex-1 sm:flex-initial px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-bold cursor-pointer border">✗ Wrong</button>
+          <button id="vd-right" class="flex-1 sm:flex-initial px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-bold cursor-pointer border">✓ Right</button>
+        </div>
+      </div>
+
+      <!-- Playback & Scrubber Bar -->
+      <div id="playback-bar" class="border-t border-[var(--border)] bg-[var(--card)] px-3 py-2 flex flex-wrap items-center gap-2.5 text-xs">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-play" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer min-w-[68px]">Pause</button>
+          <button id="btn-reset" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]/40 cursor-pointer">Replay</button>
+        </div>
+        <div class="relative flex-1 min-w-[140px] flex items-center">
+          <input id="scrubber" type="range" min="0" max="1000" value="0" class="scrub w-full" />
+          <div id="impact-tick" class="absolute top-1/2 -translate-y-1/2 w-1.5 h-3.5 rounded-sm bg-[var(--error)] pointer-events-none" style="left:60%" title="Impact Moment"></div>
+        </div>
+        <span id="time-readout" class="font-mono tabular-nums text-[var(--muted-foreground)] min-w-[74px] text-right">0.0s / 8.0s</span>
+        <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5">
+          <button data-spd="0.25" class="spd-btn px-2 sm:px-1.5 py-1 sm:py-0.5 rounded cursor-pointer text-[var(--muted-foreground)]">0.25×</button>
+          <button data-spd="0.5" class="spd-btn px-2 sm:px-1.5 py-1 sm:py-0.5 rounded cursor-pointer text-[var(--muted-foreground)]">0.5×</button>
+          <button data-spd="1" class="spd-btn px-2 sm:px-1.5 py-1 sm:py-0.5 rounded cursor-pointer font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">1×</button>
+          <button data-spd="2" class="spd-btn px-2 sm:px-1.5 py-1 sm:py-0.5 rounded cursor-pointer text-[var(--muted-foreground)]">2×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scenario Selector Strip -->
+    <section class="space-y-1.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 text-xs px-0.5">
+        <span class="font-semibold text-[var(--foreground)]">Select Real-World Incident Simulation</span>
+        <span class="text-[var(--muted-foreground)]">Swipe cards &amp; toggle Current vs. Safety Upgrade to compare</span>
+      </div>
+      <div id="scen-strip" class="scen-strip flex gap-2 overflow-x-auto pb-1.5"></div>
+    </section>
+
+    <!-- Grounded Engineering & Data Comparison Panel -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+        <h3 class="text-sm font-bold text-[var(--foreground)]">Current Layout vs. Safety Upgrade</h3>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between py-1 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">Traffic Control</span>
+            <span class="text-right font-medium"><span class="text-[var(--error)]">RRFB + 2-Stage Stop</span> → <span class="text-[var(--success)]">Full Signal + LPI</span></span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">Median Break</span>
+            <span class="text-right font-medium"><span class="text-[var(--error)]">Open ~22 ft gap</span> → <span class="text-[var(--success)]">Ped/Bike Diverter</span></span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">Crossing Width</span>
+            <span class="text-right font-medium"><span class="text-[var(--error)]">~84 ft curb-to-curb</span> → <span class="text-[var(--success)]">~70 ft w/ Bulb-outs</span></span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-[var(--border)]">
+            <span class="text-[var(--muted-foreground)]">Bancroft Bikeway</span>
+            <span class="text-right font-medium"><span class="text-[var(--error)]">No lanes / no x-walk</span> → <span class="text-[var(--success)]">Green Bike Crossings</span></span>
+          </div>
+          <div class="flex justify-between py-1">
+            <span class="text-[var(--muted-foreground)]">VC 21802(a) Conflicts</span>
+            <span class="text-right font-medium"><span class="text-[var(--error)]">High (30.4% since '18)</span> → <span class="text-[var(--success)]">Eliminated</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+        <h3 class="text-sm font-bold text-[var(--foreground)]">Verified Site Inventory (Satellite + Street View)</h3>
+        <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 leading-snug list-disc pl-4">
+          <li><strong class="text-[var(--foreground)]">NE (2235 Sacramento):</strong> Silverado Berkeley Memory Care Community — 2-story cream stucco courtyard building, terracotta hip roof, slope trees &amp; monument sign. <span class="font-mono">78' red curb</span>.</li>
+          <li><strong class="text-[var(--foreground)]">NW (1465/1475 Bancroft):</strong> 1-story olive stucco Spanish wing + 2-story brown wood-siding volume, fire hydrant, yellow ped pedestal. <span class="font-mono">63' red curb</span>.</li>
+          <li><strong class="text-[var(--foreground)]">SW (1464/1466 Bancroft):</strong> White Spanish bungalow w/ red fence, <strong>dense redwood/evergreen corner screen</strong> blocking NB-to-SB sightlines. <span class="font-mono">~24' red curb</span>.</li>
+          <li><strong class="text-[var(--foreground)]">SE (2301 Sacramento):</strong> Cream Craftsman bungalow, green hedge, utility pole carrying Bancroft overhead wires, <span class="font-mono">36' red curb</span>.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+        <h3 class="text-sm font-bold text-[var(--foreground)]">Data Grounding &amp; Reconstruction Note</h3>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Roadway dimensions, lane counts, <strong>~7° Bancroft Way skew</strong>, <strong>two-stage median STOP bars</strong>, zebra crosswalks, RRFB poles, red curbs (2015 Council Report Item 41 Fig. 2), building footprints (OSM z19), and corner facades match <strong>Mar 2025 Street View &amp; satellite imagery</strong>.
+        </p>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Crash dates, times (PT), severities, and primary collision factors come directly from <strong>BPD Transparency Hub</strong>, <strong>SWITRS #6541968</strong>, <strong>The Berkeley Scanner</strong>, <strong>2015 Council Report</strong>, and <strong>berkeleycrime.com CAD</strong>. Exact lane-by-lane vehicle paths and throw arcs are <em>illustrative physics reconstructions</em> where full police diagrams are not public; the Mar 13, 2024 median-spin scenario references a same-day eyewitness post matched to BPD's timestamp.
+        </p>
+        <div class="pt-1 text-xs font-mono text-[var(--muted-foreground)]">
+          41 formal BPD (2012–Oct 1, 2026) + 6 distinct 2026 CAD calls = <span class="text-[var(--error)] font-bold">47 pins</span> · AB 413 daylighting: 20' approach (15' w/ bulb-out), $64 fine
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. REAL-WORLD GEOMETRY CONSTANTS (1 unit = 1 meter, +X=East, +Z=South)
+  // =========================================================================
+  const SKEW_TAN = 0.125; // ~7.1 deg ENE real skew observed on Google Satellite / OSM z19
+  const bz = (x) => -x * SKEW_TAN; // Bancroft centerline Z at coordinate x
+  const SKEW_ANGLE = Math.atan(SKEW_TAN); // positive CCW around +Y (heading east tilts north)
+
+  const SAC_CURB_X = 12.8;   // 25.6m (~84 ft) total curb-to-curb
+  const MED_HALF_X = 3.4;    // 6.8m (~22.3 ft) raised turf median
+  const BAN_HALF_Z = 4.8;    // 9.6m (~31.5 ft) Bancroft curb-to-curb
+  const XWALK_V = 6.9;       // North/South zebra crosswalk center (in Bancroft-local v)
+  const XWALK_W = 3.2;       // Zebra crosswalk width
+  const MED_NOSE_V = 8.7;    // Median grass nose starts just past zebra crosswalks
+  const WORLD_HALF = 85;     // 170m x 170m ground texture plane
+
+  // Lane centers (Sacramento St)
+  const SB_FAST = -5.1, SB_SLOW = -8.5;
+  const NB_FAST =  5.1, NB_SLOW =  8.5;
+  // Lane centers (Bancroft Way in v = z - bz(x))
+  const WB_LANE = -1.5, EB_LANE = 1.5;
+
+  // =========================================================================
+  // 2. MATRIX / VECTOR MATH
+  // =========================================================================
+  const M4 = {
+    id() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); },
+    mul(a, b) {
+      const o = new Float32Array(16);
+      for (let i=0;i<4;i++) for (let j=0;j<4;j++)
+        o[j*4+i] = a[i]*b[j*4] + a[4+i]*b[j*4+1] + a[8+i]*b[j*4+2] + a[12+i]*b[j*4+3];
+      return o;
+    },
+    persp(fov, asp, n, f) {
+      const t = 1/Math.tan(fov/2), nf = 1/(n-f);
+      return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
+    },
+    lookAt(e, c, u) {
+      let zx=e[0]-c[0], zy=e[1]-c[1], zz=e[2]-c[2];
+      let l=Math.hypot(zx,zy,zz)||1; zx/=l; zy/=l; zz/=l;
+      let xx=u[1]*zz-u[2]*zy, xy=u[2]*zx-u[0]*zz, xz=u[0]*zy-u[1]*zx;
+      l=Math.hypot(xx,xy,xz)||1; xx/=l; xy/=l; xz/=l;
+      const yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+      return new Float32Array([
+        xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+        -(xx*e[0]+xy*e[1]+xz*e[2]),
+        -(yx*e[0]+yy*e[1]+yz*e[2]),
+        -(zx*e[0]+zy*e[1]+zz*e[2]), 1
+      ]);
+    },
+    trs(x,y,z, ry, rx, rz, sx,sy,sz) {
+      const cy=Math.cos(ry), sy_=Math.sin(ry);
+      const cx=Math.cos(rx), sx_=Math.sin(rx);
+      const cz=Math.cos(rz), sz_=Math.sin(rz);
+      // Y * X * Z rotation * scale
+      const m00 = (cy*cz + sy_*sx_*sz_)*sx;
+      const m10 = (cx*sz_)*sx;
+      const m20 = (-sy_*cz + cy*sx_*sz_)*sx;
+      const m01 = (-cy*sz_ + sy_*sx_*cz)*sy;
+      const m11 = (cx*cz)*sy;
+      const m21 = (sy_*sz_ + cy*sx_*cz)*sy;
+      const m02 = (sy_*cx)*sz;
+      const m12 = (-sx_)*sz;
+      const m22 = (cy*cx)*sz;
+      return new Float32Array([m00,m10,m20,0, m01,m11,m21,0, m02,m12,m22,0, x,y,z,1]);
+    },
+    project(mvp, x, y, z) {
+      const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+      const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+      const cz = mvp[2]*x + mvp[6]*y + mvp[10]*z + mvp[14];
+      const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+      if (cw <= 0.1) return null;
+      return { x: cx/cw, y: cy/cw, z: cz/cw, w: cw };
+    }
+  };
+
+  function hex(s) {
+    s = s.replace("#","");
+    return [parseInt(s.slice(0,2),16)/255, parseInt(s.slice(2,4),16)/255, parseInt(s.slice(4,6),16)/255];
+  }
+  const lerp = (a,b,t) => a+(b-a)*t;
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const smooth = (t) => t*t*(3-2*t);
+  const lerpAngle = (a,b,t) => {
+    let d = ((b-a+Math.PI*3)%(Math.PI*2))-Math.PI;
+    return a + d*t;
+  };
+
+  // =========================================================================
+  // 3. WEBGL INIT & SHADER
+  // =========================================================================
+  const canvas = document.getElementById("glcanvas");
+  const gl = canvas.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: false })
+          || canvas.getContext("experimental-webgl");
+  if (!gl) {
+    document.getElementById("webgl-error").classList.remove("hidden");
+    return;
+  }
+
+  const VS = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec2 aUV;
+    uniform mat4 uVP;
+    uniform mat4 uModel;
+    varying vec3 vWorldPos;
+    varying vec3 vNorm;
+    varying vec2 vUV;
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vNorm = normalize(mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNorm);
+      vUV = aUV;
+      gl_Position = uVP * wp;
+    }
+  `;
+
+  const FS = `
+    precision mediump float;
+    varying vec3 vWorldPos;
+    varying vec3 vNorm;
+    varying vec2 vUV;
+    uniform vec3 uColor;
+    uniform float uAlpha;
+    uniform float uEmissive;
+    uniform float uUseTex;
+    uniform sampler2D uTex;
+    uniform vec3 uSunDir;
+    uniform vec3 uSunColor;
+    uniform vec3 uSkyColor;
+    uniform vec3 uGroundColor;
+    uniform vec3 uFogColor;
+    uniform float uFogDensity;
+    uniform vec3 uCamPos;
+    uniform float uShininess;
+    uniform float uNightLights;
+    void main() {
+      vec3 base = uUseTex > 0.5 ? texture2D(uTex, vUV).rgb : uColor;
+      vec3 N = normalize(vNorm);
+      float ndl = max(dot(N, normalize(uSunDir)), 0.0);
+      float hemi = N.y * 0.5 + 0.5;
+      vec3 amb = mix(uGroundColor, uSkyColor, hemi);
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 H = normalize(normalize(uSunDir) + V);
+      float spec = uShininess > 0.0 ? pow(max(dot(N, H), 0.0), uShininess) * 0.35 : 0.0;
+      vec3 col = base * (amb * 0.72 + uSunColor * ndl * 0.85) + uSunColor * spec;
+      // Subtle streetlight pools at night along Sacramento & intersection
+      if (uNightLights > 0.01 && vWorldPos.y < 0.25) {
+        float d0 = length(vWorldPos.xz - vec2(0.0, 9.0));
+        float d1 = length(vWorldPos.xz - vec2(0.0, -9.0));
+        float d2 = length(vWorldPos.xz - vec2(-13.0, 6.5));
+        float d3 = length(vWorldPos.xz - vec2(13.0, -6.5));
+        float pool = exp(-d0*d0/130.0) + exp(-d1*d1/130.0) + 0.65*exp(-d2*d2/90.0) + 0.65*exp(-d3*d3/90.0);
+        col += vec3(1.0, 0.84, 0.56) * pool * 0.42 * uNightLights;
+      }
+      col = mix(col, base * 1.15, clamp(uEmissive, 0.0, 1.0));
+      float dist = length(uCamPos - vWorldPos);
+      float fog = 1.0 - exp(-pow(dist * uFogDensity, 1.6));
+      col = mix(col, uFogColor, clamp(fog, 0.0, 1.0));
+      gl_FragColor = vec4(col, uAlpha);
+    }
+  `;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const loc = {
+    aPos: gl.getAttribLocation(prog, "aPos"),
+    aNorm: gl.getAttribLocation(prog, "aNorm"),
+    aUV: gl.getAttribLocation(prog, "aUV"),
+    uVP: gl.getUniformLocation(prog, "uVP"),
+    uModel: gl.getUniformLocation(prog, "uModel"),
+    uColor: gl.getUniformLocation(prog, "uColor"),
+    uAlpha: gl.getUniformLocation(prog, "uAlpha"),
+    uEmissive: gl.getUniformLocation(prog, "uEmissive"),
+    uUseTex: gl.getUniformLocation(prog, "uUseTex"),
+    uTex: gl.getUniformLocation(prog, "uTex"),
+    uSunDir: gl.getUniformLocation(prog, "uSunDir"),
+    uSunColor: gl.getUniformLocation(prog, "uSunColor"),
+    uSkyColor: gl.getUniformLocation(prog, "uSkyColor"),
+    uGroundColor: gl.getUniformLocation(prog, "uGroundColor"),
+    uFogColor: gl.getUniformLocation(prog, "uFogColor"),
+    uFogDensity: gl.getUniformLocation(prog, "uFogDensity"),
+    uCamPos: gl.getUniformLocation(prog, "uCamPos"),
+    uShininess: gl.getUniformLocation(prog, "uShininess"),
+    uNightLights: gl.getUniformLocation(prog, "uNightLights"),
+  };
+
+  // =========================================================================
+  // 4. PROCEDURAL GEOMETRY PRIMITIVES
+  // =========================================================================
+  function makeMesh(pos, norm, uv, idx) {
+    const bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW);
+    const bN = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(norm), gl.STATIC_DRAW);
+    const bU = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bU); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uv), gl.STATIC_DRAW);
+    const bI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    return { bP, bN, bU, bI, count: idx.length };
+  }
+
+  // Unit Box (-0.5..0.5)
+  const BOX = (() => {
+    const faces = [
+      { n:[0,0,1],  v:[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]] },
+      { n:[0,0,-1], v:[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]] },
+      { n:[1,0,0],  v:[[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]] },
+      { n:[-1,0,0], v:[[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]] },
+      { n:[0,1,0],  v:[[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]] },
+      { n:[0,-1,0], v:[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]] },
+    ];
+    const p=[],n=[],u=[],ix=[];
+    faces.forEach((f,fi)=>{
+      f.v.forEach(v=>{p.push(...v); n.push(...f.n);});
+      u.push(0,0, 1,0, 1,1, 0,1);
+      const o=fi*4; ix.push(o,o+1,o+2, o,o+2,o+3);
+    });
+    return makeMesh(p,n,u,ix);
+  })();
+
+  // Ground Plane (1x1 on XZ, y=0)
+  const PLANE = makeMesh(
+    [-0.5,0,-0.5, 0.5,0,-0.5, 0.5,0,0.5, -0.5,0,0.5],
+    [0,1,0, 0,1,0, 0,1,0, 0,1,0],
+    [0,0, 1,0, 1,1, 0,1],
+    [0,2,1, 0,3,2]
+  );
+
+  // Cylinder (radius 0.5, height 1 centered Y)
+  function buildCyl(segs, topR=0.5, botR=0.5) {
+    const p=[],n=[],u=[],ix=[];
+    for (let i=0;i<=segs;i++){
+      const a = i/segs*Math.PI*2, c=Math.cos(a), s=Math.sin(a);
+      p.push(c*botR,-0.5,s*botR, c*topR,0.5,s*topR);
+      n.push(c,0.1,s, c,0.1,s);
+      u.push(i/segs,0, i/segs,1);
+    }
+    for (let i=0;i<segs;i++){
+      const o=i*2; ix.push(o,o+2,o+1, o+1,o+2,o+3);
+    }
+    // Top cap
+    const tc=p.length/3; p.push(0,0.5,0); n.push(0,1,0); u.push(0.5,0.5);
+    for (let i=0;i<=segs;i++){
+      const a=i/segs*Math.PI*2;
+      p.push(Math.cos(a)*topR,0.5,Math.sin(a)*topR); n.push(0,1,0); u.push(0.5,0.5);
+    }
+    for (let i=1;i<=segs;i++) ix.push(tc, tc+i+1, tc+i);
+    // Bottom cap
+    const bc=p.length/3; p.push(0,-0.5,0); n.push(0,-1,0); u.push(0.5,0.5);
+    for (let i=0;i<=segs;i++){
+      const a=i/segs*Math.PI*2;
+      p.push(Math.cos(a)*botR,-0.5,Math.sin(a)*botR); n.push(0,-1,0); u.push(0.5,0.5);
+    }
+    for (let i=1;i<=segs;i++) ix.push(bc, bc+i, bc+i+1);
+    return makeMesh(p,n,u,ix);
+  }
+  const CYL12 = buildCyl(12, 0.5, 0.5);
+  const CYL8 = buildCyl(8, 0.5, 0.5);
+  const CONE = buildCyl(10, 0.02, 0.5);
+
+  // Sphere (low-poly smooth shaded for lush tree canopies & heads)
+  const SPHERE = (() => {
+    const lat=8, lon=12, p=[],n=[],u=[],ix=[];
+    for (let i=0;i<=lat;i++){
+      const th=i/lat*Math.PI, st=Math.sin(th), ct=Math.cos(th);
+      for (let j=0;j<=lon;j++){
+        const ph=j/lon*Math.PI*2, x=st*Math.cos(ph), y=ct, z=st*Math.sin(ph);
+        p.push(x*0.5,y*0.5,z*0.5); n.push(x,y,z); u.push(j/lon,i/lat);
+      }
+    }
+    for (let i=0;i<lat;i++) for (let j=0;j<lon;j++){
+      const a=i*(lon+1)+j, b=a+lon+1;
+      ix.push(a,a+1,b, b,a+1,b+1);
+    }
+    return makeMesh(p,n,u,ix);
+  })();
+
+  // Ring (flat on XZ for shockwave & sightline wedge)
+  function buildRing(innerR, outerR, segs=32, arc=Math.PI*2) {
+    const p=[],n=[],u=[],ix=[];
+    for (let i=0;i<=segs;i++){
+      const a = -arc/2 + (i/segs)*arc;
+      const c=Math.cos(a), s=Math.sin(a);
+      p.push(c*innerR,0,s*innerR, c*outerR,0,s*outerR);
+      n.push(0,1,0, 0,1,0);
+      u.push(i/segs,0, i/segs,1);
+    }
+    for (let i=0;i<segs;i++){
+      const o=i*2; ix.push(o,o+1,o+2, o+1,o+3,o+2);
+    }
+    return makeMesh(p,n,u,ix);
+  }
+  const RING = buildRing(0.75, 1.0, 36);
+  const CONE_FOV = buildRing(0.2, 1.0, 22, 0.58);
+
+  // Hipped Roof (base 1x1, ridge along X)
+  const HIP_ROOF = (() => {
+    const v = [[-0.54,0,-0.54],[0.54,0,-0.54],[0.54,0,0.54],[-0.54,0,0.54],[-0.26,0.5,0],[0.26,0.5,0]];
+    const tris = [[3,2,5],[3,5,4],[1,0,4],[1,4,5],[0,3,4],[2,1,5]];
+    const p=[],n=[],u=[],ix=[];
+    tris.forEach((t,ti)=>{
+      const a=v[t[0]], b=v[t[1]], c=v[t[2]];
+      const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
+      const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
+      let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+      const l=Math.hypot(nx,ny,nz)||1; nx/=l; ny/=l; nz/=l;
+      p.push(...a,...b,...c);
+      n.push(nx,ny,nz, nx,ny,nz, nx,ny,nz);
+      u.push(0,0, 1,0, 0.5,1);
+      ix.push(ti*3, ti*3+1, ti*3+2);
+    });
+    return makeMesh(p,n,u,ix);
+  })();
+
+  function bindMesh(m) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.bP); gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.bN); gl.enableVertexAttribArray(loc.aNorm); gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.bU); gl.enableVertexAttribArray(loc.aUV); gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bI);
+  }
+
+  let curMesh = null;
+  function draw(mesh, model, color, opts={}) {
+    if (curMesh !== mesh) { bindMesh(mesh); curMesh = mesh; }
+    gl.uniformMatrix4fv(loc.uModel, false, model);
+    gl.uniform3fv(loc.uColor, color);
+    gl.uniform1f(loc.uAlpha, opts.alpha ?? 1.0);
+    gl.uniform1f(loc.uEmissive, opts.em ?? 0.0);
+    gl.uniform1f(loc.uShininess, opts.shine ?? 0.0);
+    if (opts.tex) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, opts.tex);
+      gl.uniform1i(loc.uTex, 0);
+      gl.uniform1f(loc.uUseTex, 1.0);
+    } else {
+      gl.uniform1f(loc.uUseTex, 0.0);
+    }
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  // =========================================================================
+  // 5. HIGH-RES PROCEDURAL GROUND TEXTURE (Satellite-Matched 2048x2048!)
+  // =========================================================================
+  function createGroundTexture(mode) {
+    const isUpgrade = mode === "upgrade";
+    const isAllston = mode === "allston";
+    const S = 2048;
+    const c = document.createElement("canvas");
+    c.width = S; c.height = S;
+    const ctx = c.getContext("2d");
+
+    // World coords -> canvas pixels
+    const wx = (x) => ((x + WORLD_HALF) / (WORLD_HALF * 2)) * S;
+    const wz = (z) => ((z + WORLD_HALF) / (WORLD_HALF * 2)) * S;
+    const m2p = (m) => (m / (WORLD_HALF * 2)) * S;
+
+    // 1. Base neighborhood terrain (warm Berkeley lawns & yards)
+    ctx.fillStyle = "#5c6f48";
+    ctx.fillRect(0, 0, S, S);
+    // Subtle lawn & soil texture variation
+    for (let i = 0; i < 420; i++) {
+      const gx = Math.sin(i*12.9898)*43758.5453; const rx = (gx-Math.floor(gx))*S;
+      const gy = Math.sin(i*78.233)*43758.5453; const ry = (gy-Math.floor(gy))*S;
+      ctx.fillStyle = i%3===0 ? "rgba(70,92,48,0.22)" : i%3===1 ? "rgba(110,122,78,0.18)" : "rgba(128,112,86,0.12)";
+      ctx.fillRect(rx, ry, 28 + (i%5)*14, 24 + (i%4)*16);
+    }
+
+    // Parcel driveways & paved yards matching Google satellite
+    ctx.fillStyle = "#9b9a94";
+    // Silverado NE walkway/patio
+    ctx.fillRect(wx(16), wz(-58), m2p(42), m2p(42));
+    ctx.fillStyle = "#627b4b"; // Silverado landscaped green slope along Sacramento
+    ctx.fillRect(wx(15.6), wz(-60), m2p(10.5), m2p(52));
+    // NW driveway (1465/1475)
+    ctx.fillStyle = "#a3a199";
+    ctx.fillRect(wx(-27), wz(-20), m2p(9), m2p(14));
+    // SE driveway (2301/2305)
+    ctx.fillRect(wx(15.5), wz(17), m2p(10), m2p(3.2));
+    // SW patio/fence strip
+    ctx.fillRect(wx(-26), wz(9), m2p(10), m2p(11));
+
+    // Concrete Sidewalks (3.2m wide along both streets)
+    ctx.fillStyle = "#b8b4aa";
+    ctx.fillRect(wx(-SAC_CURB_X - 3.0), 0, m2p(2*(SAC_CURB_X + 3.0)), S);
+    ctx.save();
+    ctx.translate(wx(0), wz(0));
+    ctx.rotate(-SKEW_ANGLE);
+    ctx.fillRect(-S, m2p(-BAN_HALF_Z - 2.9), S*2, m2p(2*(BAN_HALF_Z + 2.9)));
+    ctx.restore();
+
+    // Sidewalk joint lines
+    ctx.strokeStyle = "rgba(90,86,78,0.28)";
+    ctx.lineWidth = 1.2;
+    for (let z = -WORLD_HALF; z <= WORLD_HALF; z += 3.0) {
+      ctx.beginPath(); ctx.moveTo(wx(-SAC_CURB_X-3), wz(z)); ctx.lineTo(wx(-SAC_CURB_X), wz(z)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(wx(SAC_CURB_X), wz(z)); ctx.lineTo(wx(SAC_CURB_X+3), wz(z)); ctx.stroke();
+    }
+
+    // Asphalt — Sacramento St (wide divided arterial)
+    ctx.fillStyle = "#484c52";
+    ctx.fillRect(wx(-SAC_CURB_X), 0, m2p(SAC_CURB_X * 2), S);
+
+    // Asphalt — Bancroft Way (skewed ~7.1 deg)
+    ctx.save();
+    ctx.translate(wx(0), wz(0));
+    ctx.rotate(-SKEW_ANGLE);
+    ctx.fillStyle = "#4d5056";
+    ctx.fillRect(-S, m2p(-BAN_HALF_Z), S*2, m2p(BAN_HALF_Z * 2));
+
+    // Subtle weathered tar cracks (seen vividly in Mar 2025 Street View!)
+    ctx.strokeStyle = "rgba(28,30,34,0.45)";
+    ctx.lineWidth = 2.2;
+    for (let k=0; k<32; k++) {
+      const rx = ((k*47)%130 - 65), rz = ((k*29)%140 - 70);
+      ctx.beginPath();
+      ctx.moveTo(m2p(rx), m2p(rz));
+      ctx.quadraticCurveTo(m2p(rx+2.5), m2p(rz+1.8), m2p(rx+5.2), m2p(rz-0.8));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle asphalt speckle grain
+    for (let i=0; i<1600; i++) {
+      const sx = wx(-SAC_CURB_X + ((i*19.3)%(SAC_CURB_X*2)));
+      const sy = ((i*73.1)%S);
+      ctx.fillStyle = i%2===0 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.05)";
+      ctx.fillRect(sx, sy, 3, 5);
+    }
+
+    // Sacramento St lane markings (dashed white lane lines + edge lines)
+    ctx.strokeStyle = "#e4e6e9";
+    ctx.lineWidth = m2p(0.16);
+    ctx.setLineDash([m2p(3.0), m2p(5.0)]);
+    [-6.8, 6.8].forEach(lx => {
+      // North segment
+      ctx.beginPath(); ctx.moveTo(wx(lx), 0); ctx.lineTo(wx(lx), wz(-11.5)); ctx.stroke();
+      // South segment
+      ctx.beginPath(); ctx.moveTo(wx(lx), wz(11.5)); ctx.lineTo(wx(lx), S); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    // Parking lane edge lines (faint white)
+    ctx.strokeStyle = "rgba(230,232,235,0.45)";
+    ctx.lineWidth = m2p(0.12);
+    [-10.2, 10.2].forEach(lx => {
+      ctx.beginPath(); ctx.moveTo(wx(lx), 0); ctx.lineTo(wx(lx), wz(-11.5)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(wx(lx), wz(11.5)); ctx.lineTo(wx(lx), S); ctx.stroke();
+    });
+
+    // Bancroft Way double yellow centerline (skewed!)
+    ctx.save();
+    ctx.translate(wx(0), wz(0));
+    ctx.rotate(-SKEW_ANGLE);
+    ctx.strokeStyle = "#e8b931";
+    ctx.lineWidth = m2p(0.14);
+    const drawDoubleYellow = (x1, x2) => {
+      [-0.14, 0.14].forEach(oy => {
+        ctx.beginPath(); ctx.moveTo(m2p(x1), m2p(oy)); ctx.lineTo(m2p(x2), m2p(oy)); ctx.stroke();
+      });
+    };
+    drawDoubleYellow(-WORLD_HALF, -SAC_CURB_X - 1.2);
+    drawDoubleYellow(SAC_CURB_X + 1.2, WORLD_HALF);
+    if (!isUpgrade) {
+      // Real-world double yellow continues through median break!
+      drawDoubleYellow(-MED_HALF_X + 0.5, MED_HALF_X - 0.5);
+    }
+
+    // Upgrade Mode: Green Bike Lanes & Conflict Crossings across Sacramento!
+    if (isUpgrade) {
+      ctx.fillStyle = "rgba(38, 166, 91, 0.72)";
+      ctx.fillRect(m2p(-WORLD_HALF), m2p(-2.95), m2p(WORLD_HALF*2), m2p(1.1));
+      ctx.fillRect(m2p(-WORLD_HALF), m2p(1.85), m2p(WORLD_HALF*2), m2p(1.1));
+      // Dashed white bike crossing borders across Sacramento
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = m2p(0.12);
+      ctx.setLineDash([m2p(0.8), m2p(0.8)]);
+      [-2.95, -1.85, 1.85, 2.95].forEach(yy => {
+        ctx.beginPath(); ctx.moveTo(m2p(-SAC_CURB_X), m2p(yy)); ctx.lineTo(m2p(SAC_CURB_X), m2p(yy)); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      // Crosswalks on WEST & EAST Bancroft legs too!
+      const drawZebraV = (xc) => {
+        ctx.fillStyle = "#f2f4f7";
+        for (let yy = -4.2; yy <= 4.2; yy += 1.05) {
+          ctx.fillRect(m2p(xc - 1.25), m2p(yy - 0.28), m2p(2.5), m2p(0.56));
+        }
+      };
+      drawZebraV(-SAC_CURB_X - 1.8);
+      drawZebraV(SAC_CURB_X + 1.8);
+    }
+
+    // Continental WHITE ZEBRA CROSSWALKS across Sacramento St (North & South!)
+    const drawZebraH = (zc) => {
+      // Raised crosswalk subtle asphalt deck in Upgrade mode
+      if (isUpgrade) {
+        ctx.fillStyle = "rgba(220,224,230,0.22)";
+        ctx.fillRect(m2p(-SAC_CURB_X), m2p(zc - XWALK_W/2 - 0.4), m2p(SAC_CURB_X*2), m2p(XWALK_W + 0.8));
+      }
+      ctx.fillStyle = isUpgrade ? "#ffffff" : "#ebeef2";
+      for (let xx = -12.1; xx <= 12.1; xx += 1.15) {
+        ctx.fillRect(m2p(xx - 0.30), m2p(zc - XWALK_W/2), m2p(0.60), m2p(XWALK_W));
+      }
+    };
+    drawZebraH(-XWALK_V);
+    drawZebraH(XWALK_V);
+
+    // Sacramento St Limit Lines (Upgrade signal mode OR Allston signal model!)
+    if (isUpgrade || isAllston) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(m2p(-10.2), m2p(-10.2), m2p(6.8), m2p(0.55));
+      ctx.fillRect(m2p(3.4), m2p(9.65), m2p(6.8), m2p(0.55));
+    }
+
+    // Bancroft STOP Bars & Stencils (ONLY in Current Bancroft layout — NEVER in Allston!)
+    const drawStopBar = (xPos, y1, y2, dir) => {
+      ctx.fillStyle = "#eef0f3";
+      ctx.fillRect(m2p(xPos - 0.25), m2p(y1), m2p(0.5), m2p(y2 - y1));
+      ctx.save();
+      ctx.translate(m2p(xPos - dir * 1.9), m2p((y1 + y2) / 2));
+      ctx.rotate(dir > 0 ? Math.PI/2 : -Math.PI/2);
+      ctx.fillStyle = "#eef0f3";
+      ctx.font = `900 ${Math.round(m2p(2.05))}px Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("STOP", 0, 0);
+      ctx.restore();
+    };
+    const drawSharkTeeth = (xLine, y1, y2, dir) => {
+      ctx.fillStyle = "#f4f6f8";
+      const count = 6;
+      const step = (y2 - y1) / count;
+      for (let i = 0; i < count; i++) {
+        const yc = y1 + (i + 0.5) * step;
+        const hw = step * 0.34;
+        const tipX = xLine + dir * 0.82;
+        ctx.beginPath();
+        ctx.moveTo(m2p(xLine), m2p(yc - hw));
+        ctx.lineTo(m2p(xLine), m2p(yc + hw));
+        ctx.lineTo(m2p(tipX), m2p(yc));
+        ctx.closePath();
+        ctx.fill();
+      }
+    };
+    if (isAllston) {
+      // Signalized outer limit lines on Allston Way (NO STOP signs, NO STOP text!)
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(m2p(-SAC_CURB_X - 1.15), m2p(0.2), m2p(0.5), m2p(4.1));
+      ctx.fillRect(m2p(SAC_CURB_X + 0.65), m2p(-4.3), m2p(0.5), m2p(4.1));
+      // CA MUTCD White Triangular YIELD Lines ("Shark's Teeth") inside the median break!
+      drawSharkTeeth(MED_HALF_X - 0.85, 0.25, 4.15, 1);   // EB median yield (for SB->EB left turn!)
+      drawSharkTeeth(-MED_HALF_X + 0.85, -4.15, -0.25, -1); // WB median yield (for NB->WB left turn!)
+    } else if (!isUpgrade) {
+      drawStopBar(-SAC_CURB_X - 0.9, 0.2, 4.3, 1);  // EB SW outer
+      drawStopBar(SAC_CURB_X + 0.9, -4.3, -0.2, -1); // WB NE outer
+      drawStopBar(MED_HALF_X - 0.4, 0.2, 4.2, 1);   // EB median trap!
+      drawStopBar(-MED_HALF_X + 0.4, -4.2, -0.2, -1); // WB median trap!
+    } else {
+      // Right-turn-only/bike limit lines ahead of bulb-out crosswalks
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(m2p(-SAC_CURB_X - 3.9), m2p(0.2), m2p(0.5), m2p(4.0));
+      ctx.fillRect(m2p(SAC_CURB_X + 3.4), m2p(-4.2), m2p(0.5), m2p(4.0));
+    }
+
+    // Yellow Tactile Curb Ramps at corners
+    const drawRamp = (rx, ry) => {
+      ctx.fillStyle = "#e0b323";
+      ctx.fillRect(m2p(rx - 0.55), m2p(ry - 0.95), m2p(1.1), m2p(1.9));
+    };
+    drawRamp(-SAC_CURB_X - 0.55, -XWALK_V);
+    drawRamp(SAC_CURB_X + 0.55, -XWALK_V);
+    drawRamp(-SAC_CURB_X - 0.55, XWALK_V);
+    drawRamp(SAC_CURB_X + 0.55, XWALK_V);
+
+    // Street Name Stencil hints (clean subtle aerial feel)
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.font = `700 ${Math.round(m2p(1.9))}px Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(isAllston ? "ALLSTON WAY" : "BANCROFT WAY", m2p(-36), m2p(-3.5));
+    ctx.fillText(isAllston ? "ALLSTON WAY" : "BANCROFT WAY", m2p(36), m2p(-3.5));
+    ctx.restore();
+
+    // Red Curbs (2015 Council Report Item 41 Fig. 2: NE 78', NW 63', SE 36', SW ~24' + Upgrade daylighting!)
+    ctx.fillStyle = "#cf302b";
+    const rcW = m2p(0.45);
+    const neLen = isUpgrade ? 28 : 23.8; // 78 ft
+    const nwLen = isUpgrade ? 26 : 19.2; // 63 ft
+    const seLen = isUpgrade ? 22 : 11.0; // 36 ft
+    const swLen = isUpgrade ? 20 : 8.5;
+    ctx.fillRect(wx(SAC_CURB_X - 0.1), wz(-8.5 - neLen), rcW, m2p(neLen)); // NE
+    ctx.fillRect(wx(-SAC_CURB_X - 0.35), wz(-5.8 - nwLen), rcW, m2p(nwLen)); // NW
+    ctx.fillRect(wx(SAC_CURB_X - 0.1), wz(5.8), rcW, m2p(seLen)); // SE
+    ctx.fillRect(wx(-SAC_CURB_X - 0.35), wz(9.0), rcW, m2p(swLen)); // SW
+    // Bancroft red curbs (skewed)
+    ctx.save(); ctx.translate(wx(0), wz(0)); ctx.rotate(-SKEW_ANGLE);
+    ctx.fillRect(m2p(-SAC_CURB_X - (isUpgrade?16:8)), m2p(BAN_HALF_Z - 0.35), m2p(isUpgrade?16:8), rcW);
+    ctx.fillRect(m2p(-SAC_CURB_X - (isUpgrade?16:6)), m2p(-BAN_HALF_Z - 0.1), m2p(isUpgrade?16:6), rcW);
+    ctx.fillRect(m2p(SAC_CURB_X), m2p(-BAN_HALF_Z - 0.1), m2p(isUpgrade?16:6), rcW);
+    ctx.fillRect(m2p(SAC_CURB_X), m2p(BAN_HALF_Z - 0.35), m2p(isUpgrade?16:6), rcW);
+    ctx.restore();
+
+    // Sacramento St subtle label
+    ctx.save();
+    ctx.translate(wx(-8.5), wz(-26));
+    ctx.rotate(-Math.PI/2);
+    ctx.fillStyle = "rgba(255,255,255,0.24)";
+    ctx.font = `700 ${Math.round(m2p(1.9))}px Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("SACRAMENTO ST (SB)", 0, 0);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(wx(8.5), wz(26));
+    ctx.rotate(Math.PI/2);
+    ctx.fillStyle = "rgba(255,255,255,0.24)";
+    ctx.font = `700 ${Math.round(m2p(1.9))}px Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("SACRAMENTO ST (NB)", 0, 0);
+    ctx.restore();
+
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)||4));
+    return tex;
+  }
+
+  function makeSignTex(kind) {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext("2d");
+    if (kind === "silverado") {
+      ctx.fillStyle = "#1c2c3d"; ctx.fillRect(0,0,256,128);
+      ctx.strokeStyle = "#d9c29c"; ctx.lineWidth = 6; ctx.strokeRect(6,6,244,116);
+      ctx.fillStyle = "#f4efe6"; ctx.font = "bold 36px Georgia, serif"; ctx.textAlign = "center";
+      ctx.fillText("SILVERADO", 128, 60);
+      ctx.fillStyle = "#d9c29c"; ctx.font = "bold 17px Arial, sans-serif";
+      ctx.fillText("MEMORY CARE · BERKELEY", 128, 92);
+    } else if (kind === "stop") {
+      c.width = 128; c.height = 128;
+      ctx.fillStyle = "#c82323"; ctx.fillRect(0,0,128,128);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 8; ctx.strokeRect(6,6,116,116);
+      ctx.fillStyle = "#fff"; ctx.font = "900 38px Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("STOP", 64, 66);
+    }
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+
+  const texCurrent = createGroundTexture("current");
+  const texUpgrade = createGroundTexture("upgrade");
+  const texAllston = createGroundTexture("allston");
+  const texSilverado = makeSignTex("silverado");
+  const texStop = makeSignTex("stop");
+
+  // Tangent-aligned circular-arc path follower (ZERO sideways stunt slipping!)
+  function arcPts(cx, cz, r, a0, a1, steps=20) {
+    const out = [];
+    for (let i = 0; i <= steps; i++) {
+      const a = lerp(a0, a1, i / steps);
+      out.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]);
+    }
+    return out;
+  }
+  function makePath(rawPts) {
+    const pts = [];
+    let len = 0;
+    for (let i = 0; i < rawPts.length; i++) {
+      const [x, z] = rawPts[i];
+      if (i > 0) {
+        const d = Math.hypot(x - rawPts[i-1][0], z - rawPts[i-1][1]);
+        if (d < 1e-4) continue;
+        len += d;
+      }
+      pts.push({ x, z, s: len });
+    }
+    return { pts, len };
+  }
+  function samplePath(path, s) {
+    const sc = clamp(s, 0, path.len);
+    const pts = path.pts;
+    let i = 0;
+    while (i < pts.length - 2 && pts[i+1].s < sc) i++;
+    const a = pts[i], b = pts[i+1];
+    const f = (b.s - a.s) > 1e-5 ? (sc - a.s) / (b.s - a.s) : 0;
+    return {
+      x: lerp(a.x, b.x, f),
+      z: lerp(a.z, b.z, f),
+      yaw: Math.atan2(b.x - a.x, b.z - a.z), // Heading locked to travel tangent!
+    };
+  }
+
+  // Precomputed physically accurate turning paths (R ≈ 6.0–6.7m!)
+  // 1. WB Bancroft -> SB Sacramento left turn (crosses NB lanes & median FIRST!)
+  const PATH_STROLLER_TURN = makePath([
+    [26, bz(26) + WB_LANE],
+    [1.6, bz(1.6) + WB_LANE],
+    ...arcPts(1.6, bz(1.6) + WB_LANE + 6.7, 6.7, -Math.PI/2 + SKEW_ANGLE, -Math.PI, 20),
+    [SB_FAST, bz(SB_FAST) + XWALK_V - 1.5],
+    [SB_FAST, bz(SB_FAST) + XWALK_V + 1.0],
+  ]);
+  // 2. NB Sacramento (x=5.1) -> WB Bancroft (v=-1.5) left turn (R = 6.2m)
+  const PATH_NB_LEFT_WB = makePath([
+    [NB_FAST, 42],
+    [NB_FAST, 4.7],
+    ...arcPts(NB_FAST - 6.2, 4.7, 6.2, 0, -Math.PI/2 - SKEW_ANGLE, 20),
+    [-26, bz(-26) + WB_LANE],
+  ]);
+  // 3. SB Sacramento (x=-5.1) -> EB Allston (v=+1.5) left turn (R = 6.0m)
+  const PATH_SB_LEFT_EB = makePath([
+    [SB_FAST, -40],
+    [SB_FAST, -4.5],
+    ...arcPts(SB_FAST + 6.0, -4.5, 6.0, Math.PI, Math.PI/2 - SKEW_ANGLE, 20),
+    [28, bz(28) + EB_LANE],
+  ]);
+
+  // =========================================================================
+  // 6. HIGH-LEVEL 3D OBJECT DRAW HELPERS
+  // =========================================================================
+  function box(x,y,z, sx,sy,sz, col, ry=0, opts={}) {
+    draw(BOX, M4.trs(x,y,z, ry,0,0, sx,sy,sz), col, opts);
+  }
+  function cyl(x,y,z, r,h, col, opts={}, rx=0,rz=0,ry=0) {
+    draw(CYL12, M4.trs(x,y,z, ry,rx,rz, r*2,h,r*2), col, opts);
+  }
+  function sph(x,y,z, sx,sy,sz, col, opts={}) {
+    draw(SPHERE, M4.trs(x,y,z, 0,0,0, sx,sy,sz), col, opts);
+  }
+
+  // Real Corner Building Builder
+  function drawHouse(x, z, w, d, h, wallCol, roofCol, ry=0, style="hip", winGlow=0) {
+    const wc = hex(wallCol), rc = hex(roofCol);
+    // Main volume
+    box(x, h/2, z, w, h, d, wc, ry);
+    // Roof
+    if (style === "hip") {
+      draw(HIP_ROOF, M4.trs(x, h, z, ry,0,0, w, Math.min(2.6, d*0.32), d), rc);
+    } else if (style === "flat") {
+      box(x, h+0.25, z, w+0.4, 0.5, d+0.4, rc, ry);
+    }
+    // Windows facing streets (glow warm at dusk/night!)
+    const winCol = winGlow > 0.1 ? [1.0, 0.85, 0.52] : [0.18, 0.25, 0.34];
+    const winOpt = { em: winGlow, shine: 24 };
+    const stories = h > 5.2 ? 2 : 1;
+    const cos = Math.cos(ry), sin = Math.sin(ry);
+    const localToW = (lx, ly, lz) => [x + lx*cos + lz*sin, ly, z - lx*sin + lz*cos];
+    for (let s = 0; s < stories; s++) {
+      const wy = 1.65 + s * 3.0;
+      const nw = Math.max(2, Math.floor(w / 4.2));
+      for (let i = 0; i < nw; i++) {
+        const lx = -w/2 + (i+0.5)*(w/nw);
+        let p = localToW(lx, wy, d/2 + 0.05);
+        box(p[0], p[1], p[2], 1.45, 1.35, 0.12, winCol, ry, winOpt);
+        p = localToW(lx, wy, -d/2 - 0.05);
+        box(p[0], p[1], p[2], 1.45, 1.35, 0.12, winCol, ry, winOpt);
+      }
+      const nd = Math.max(2, Math.floor(d / 4.8));
+      for (let i = 0; i < nd; i++) {
+        const lz = -d/2 + (i+0.5)*(d/nd);
+        let p = localToW(-w/2 - 0.05, wy, lz);
+        box(p[0], p[1], p[2], 0.12, 1.35, 1.45, winCol, ry, winOpt);
+        p = localToW(w/2 + 0.05, wy, lz);
+        box(p[0], p[1], p[2], 0.12, 1.35, 1.45, winCol, ry, winOpt);
+      }
+    }
+  }
+
+  // Trees (deciduous spread canopy OR dense redwood/evergreen sightline screen!)
+  function drawDeciduousTree(x, z, r, h) {
+    cyl(x, h*0.30, z, 0.26 + r*0.04, h*0.62, hex("#594638"));
+    const c1 = hex("#4c6c37"), c2 = hex("#618043"), c3 = hex("#3b572a"), c4 = hex("#6b8c4b");
+    sph(x, h*0.72, z, r*1.72, r*1.12, r*1.66, c1);
+    sph(x+r*0.46, h*0.65, z-r*0.26, r*1.15, r*0.88, r*1.15, c2);
+    sph(x-r*0.44, h*0.74, z+r*0.30, r*1.08, r*0.86, r*1.05, c3);
+    sph(x-r*0.18, h*0.86, z-r*0.22, r*1.02, r*0.74, r*0.98, c4);
+    sph(x+r*0.20, h*0.60, z+r*0.42, r*0.92, r*0.70, r*0.92, c3);
+  }
+  function drawEvergreenTree(x, z, r, h) {
+    cyl(x, 2.2, z, 0.34, 4.4, hex("#4b3529"));
+    draw(CONE, M4.trs(x, h*0.42, z, 0,0,0, r*2.15, h*0.46, r*2.15), hex("#1d3824"));
+    draw(CONE, M4.trs(x, h*0.60, z, 0,0,0, r*1.85, h*0.42, r*1.85), hex("#23442b"));
+    draw(CONE, M4.trs(x, h*0.78, z, 0,0,0, r*1.45, h*0.38, r*1.45), hex("#2c5132"));
+    draw(CONE, M4.trs(x, h*0.94, z, 0,0,0, r*0.95, h*0.28, r*0.95), hex("#345d3b"));
+  }
+
+  // RRFB Pedestrian Pole (silver corner or dark-brown median streetlight pole!)
+  function drawRRFBPole(x, z, yaw, isMedian, isDoubleArm, flashOn, isUpgrade) {
+    const poleCol = isMedian ? hex("#4a3629") : hex("#9da3aa");
+    const h = isMedian ? 7.2 : 3.6;
+    cyl(x, h/2, z, isMedian ? 0.11 : 0.065, h, poleCol);
+    if (isMedian) {
+      // Streetlight arms
+      box(x + 0.85, h, z, 1.8, 0.10, 0.10, poleCol);
+      box(x + 1.65, h-0.06, z, 0.55, 0.12, 0.28, [0.95,0.92,0.75], 0, { em: state.nightLights });
+      if (isDoubleArm) {
+        box(x - 0.85, h, z, 1.8, 0.10, 0.10, poleCol);
+        box(x - 1.65, h-0.06, z, 0.55, 0.12, 0.28, [0.95,0.92,0.75], 0, { em: state.nightLights });
+        // Grey controller cabinet on north median pole
+        box(x - 0.26, 1.4, z - 0.15, 0.32, 0.55, 0.24, hex("#7d838a"));
+      }
+      // Street name blades
+      box(x + 0.45, 3.6, z, 1.0, 0.18, 0.05, hex("#3c5d3f"));
+      box(x, 3.4, z + 0.45, 0.05, 0.18, 1.0, hex("#3c5d3f"));
+    }
+    if (!isUpgrade) {
+      // W11-2 fluorescent yellow-green ped diamond
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      const bx = x + s*0.1, bz_ = z + c*0.1;
+      draw(BOX, M4.trs(bx, 2.55, bz_, yaw, 0, Math.PI/4, 0.65, 0.65, 0.05), hex("#c9e82e"), { em: 0.1 });
+      // W16-7P arrow plaque
+      box(bx, 1.88, bz_, 0.52, 0.28, 0.05, hex("#c9e82e"), yaw, { em: 0.1 });
+      // Black horizontal RRFB bar + Dual Flashing Amber LEDs!
+      box(bx, 2.12, bz_, 0.62, 0.13, 0.09, hex("#1a1c1f"), yaw);
+      const ledL = flashOn === 1 ? [1.0, 0.72, 0.05] : [0.35, 0.22, 0.02];
+      const ledR = flashOn === 2 ? [1.0, 0.72, 0.05] : [0.35, 0.22, 0.02];
+      const ox = c*0.18, oz = -s*0.18;
+      box(bx - ox, 2.12, bz_ - oz, 0.16, 0.08, 0.11, ledL, yaw, { em: flashOn === 1 ? 1.0 : 0.0 });
+      box(bx + ox, 2.12, bz_ + oz, 0.16, 0.08, 0.11, ledR, yaw, { em: flashOn === 2 ? 1.0 : 0.0 });
+      // Pushbutton on outer corner poles
+      if (!isMedian) box(x - s*0.1, 1.12, z - c*0.1, 0.14, 0.26, 0.12, hex("#e8b931"), yaw);
+    }
+  }
+
+  function drawStopSign(x, z, yaw) {
+    cyl(x, 1.25, z, 0.04, 2.5, hex("#8e949c"));
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    draw(CYL8, M4.trs(x, 2.40, z, yaw, Math.PI/2, Math.PI/8, 0.80, 0.055, 0.80), hex("#c82323"), { em: 0.12 });
+    draw(CYL8, M4.trs(x, 2.40, z, yaw, Math.PI/2, Math.PI/8, 0.68, 0.06, 0.68), [0.97,0.97,0.97], { em: 0.06 });
+    draw(CYL8, M4.trs(x, 2.40, z, yaw, Math.PI/2, Math.PI/8, 0.62, 0.066, 0.62), hex("#c82323"), { em: 0.12 });
+    box(x + s*0.036, 2.40, z + c*0.036, 0.36, 0.12, 0.02, [1,1,1], yaw, { em: 0.1 });
+    box(x - s*0.036, 2.40, z - c*0.036, 0.36, 0.12, 0.02, [1,1,1], yaw, { em: 0.1 });
+  }
+
+  // Upgrade Mode: Full Overhead Traffic Signal Mast Arms + Working R/Y/G Heads!
+  function drawSignalMast(x, z, armDX, armDZ, phaseColor, pedWalk) {
+    const col = hex("#414750");
+    cyl(x, 3.1, z, 0.15, 6.2, col);
+    const alen = Math.hypot(armDX, armDZ);
+    const yaw = Math.atan2(armDX, armDZ);
+    box(x + armDX/2, 5.75, z + armDZ/2, 0.18, 0.18, alen, col, yaw);
+    // Signal heads at 40% and 80% along arm
+    [0.42, 0.82].forEach(f => {
+      const hx = x + armDX*f, hz = z + armDZ*f;
+      box(hx, 5.3, hz, 0.36, 0.96, 0.32, hex("#1a1c20"), yaw);
+      const rCol = phaseColor==="R" ? [1,0.12,0.12] : [0.22,0.05,0.05];
+      const yCol = phaseColor==="Y" ? [1,0.78,0.08] : [0.22,0.17,0.04];
+      const gCol = phaseColor==="G" ? [0.1,0.95,0.38] : [0.04,0.2,0.08];
+      sph(hx, 5.58, hz+0.15, 0.22,0.22,0.18, rCol, { em: phaseColor==="R"?1:0 });
+      sph(hx, 5.30, hz+0.15, 0.22,0.22,0.18, yCol, { em: phaseColor==="Y"?1:0 });
+      sph(hx, 5.02, hz+0.15, 0.22,0.22,0.18, gCol, { em: phaseColor==="G"?1:0 });
+      // Back side glow so visible from every camera angle!
+      sph(hx, 5.58, hz-0.15, 0.22,0.22,0.18, rCol, { em: phaseColor==="R"?1:0 });
+      sph(hx, 5.02, hz-0.15, 0.22,0.22,0.18, gCol, { em: phaseColor==="G"?1:0 });
+    });
+    // Ped countdown signal box
+    const pc = pedWalk ? [0.95, 0.98, 1.0] : [1.0, 0.36, 0.08];
+    box(x, 2.75, z, 0.36, 0.36, 0.36, hex("#202328"));
+    sph(x, 2.75, z+0.19, 0.20,0.20,0.12, pc, { em: 0.9 });
+  }
+
+  // Vehicle Renderer (Sedan / SUV / Minivan / Pickup / Police / Bus)
+  function drawVehicle(u, braking=false, headlights=0, strobeT=0) {
+    const yaw = u.yaw; // 0 = +Z (south), Math.PI = -Z (north), +PI/2 = +X (east), -PI/2 = -X (west)
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const L = (lx, ly, lz) => [u.x + lx*cos + lz*sin, ly, u.z - lx*sin + lz*cos];
+    const dims = {
+      sedan:  { w:1.86, l:4.55, bh:0.68, ch:0.58, cl:2.25, cz:-0.2 },
+      suv:    { w:1.98, l:4.85, bh:0.86, ch:0.72, cl:2.95, cz:-0.35 },
+      van:    { w:2.02, l:5.20, bh:0.84, ch:0.82, cl:3.65, cz:-0.22 },
+      pickup: { w:2.04, l:5.45, bh:0.88, ch:0.70, cl:2.05, cz:0.45 },
+      police: { w:1.92, l:4.75, bh:0.70, ch:0.60, cl:2.35, cz:-0.18 },
+      bus:    { w:2.55, l:11.6, bh:1.60, ch:1.30, cl:11.2, cz:0.0 },
+    }[u.kind] || { w:1.86, l:4.55, bh:0.68, ch:0.58, cl:2.25, cz:-0.2 };
+    const col = hex(u.color);
+    // Soft ground contact shadow
+    box(u.x, 0.03, u.z, dims.w*1.08, 0.02, dims.l*1.05, [0.06,0.07,0.09], yaw, { alpha: 0.42 });
+    // Main chassis body
+    const by = 0.36 + dims.bh/2;
+    box(u.x, by, u.z, dims.w, dims.bh, dims.l, col, yaw, { shine: 36 });
+    // Cabin & tinted windows
+    const cp = L(0, 0.36 + dims.bh + dims.ch/2 - 0.04, dims.cz);
+    box(cp[0], cp[1], cp[2], dims.w*0.88, dims.ch, dims.cl, u.kind==="bus"?hex("#f1f5f9"):col, yaw, { shine: 42 });
+    const wp = L(0, 0.36 + dims.bh + dims.ch*0.44, dims.cz);
+    box(wp[0], wp[1], wp[2], dims.w*0.90, dims.ch*0.66, dims.cl*0.90, hex("#1a2636"), yaw, { shine: 72 });
+    // Police lightbar / AC Transit stripe
+    if (u.kind === "police") {
+      const lp = L(0, 0.36+dims.bh+dims.ch+0.12, dims.cz);
+      const flashA = Math.sin(strobeT*18) > 0;
+      box(lp[0], lp[1], lp[2], 1.1, 0.14, 0.28, hex("#1e293b"), yaw);
+      const l1 = L(-0.34, 0.36+dims.bh+dims.ch+0.12, dims.cz);
+      const l2 = L( 0.34, 0.36+dims.bh+dims.ch+0.12, dims.cz);
+      box(l1[0], l1[1], l1[2], 0.38, 0.15, 0.3, flashA?[1,0.1,0.1]:[0.2,0.02,0.02], yaw, { em: flashA?1:0 });
+      box(l2[0], l2[1], l2[2], 0.38, 0.15, 0.3, !flashA?[0.1,0.45,1]:[0.02,0.08,0.2], yaw, { em: !flashA?1:0 });
+    }
+    if (u.kind === "bus") {
+      const sp = L(0, 1.05, 0);
+      box(sp[0], sp[1], sp[2], dims.w+0.04, 0.32, dims.l+0.04, hex("#16a34a"), yaw);
+    }
+    // 4 wheels
+    [[-dims.w*0.48, dims.l*0.30],[dims.w*0.48, dims.l*0.30],[-dims.w*0.48,-dims.l*0.30],[dims.w*0.48,-dims.l*0.30]].forEach(([wx,wz])=>{
+      const p = L(wx, 0.34, wz);
+      cyl(p[0], p[1], p[2], 0.34, 0.26, hex("#16181c"), {}, 0, Math.PI/2, yaw);
+    });
+    // Headlights (+Z front)
+    const hlOn = headlights > 0.05;
+    [-dims.w*0.34, dims.w*0.34].forEach(wx => {
+      const h = L(wx, 0.68, dims.l/2 + 0.03);
+      box(h[0], h[1], h[2], 0.34, 0.16, 0.08, hlOn?[1,0.97,0.82]:[0.85,0.88,0.92], yaw, { em: hlOn?1.0:0.1 });
+      // Taillights (-Z rear)
+      const t = L(wx, 0.72, -dims.l/2 - 0.03);
+      box(t[0], t[1], t[2], 0.38, 0.16, 0.08, braking?[1,0.08,0.08]:[0.55,0.07,0.07], yaw, { em: braking?1.0:(hlOn?0.55:0.05) });
+    });
+  }
+
+  // Vulnerable Road User Renderer (Pedestrian, Senior w/ Walker, Nanny + Stroller, Cyclist!)
+  function drawVRU(u, walkPhase) {
+    const yaw = u.yaw;
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const L = (lx, ly, lz) => [u.x + lx*cos + lz*sin, ly, u.z - lx*sin + lz*cos];
+    const swing = Math.sin(walkPhase) * 0.22;
+    if (u.kind === "bike") {
+      // Bicycle wheels + frame + rider
+      const w1 = L(0, 0.34, 0.52), w2 = L(0, 0.34, -0.52);
+      cyl(w1[0],w1[1],w1[2], 0.34, 0.07, hex("#181a1f"), {}, 0, Math.PI/2, yaw);
+      cyl(w2[0],w2[1],w2[2], 0.34, 0.07, hex("#181a1f"), {}, 0, Math.PI/2, yaw);
+      box(u.x, 0.62, u.z, 0.08, 0.14, 1.08, hex("#f97316"), yaw);
+      const hb = L(0, 0.98, 0.42);
+      box(hb[0],hb[1],hb[2], 0.54, 0.06, 0.06, hex("#334155"), yaw);
+      // Rider torso + head + helmet + safety vest
+      box(u.x, 1.24, u.z-0.08, 0.36, 0.54, 0.28, hex(u.color||"#0ea5e9"), yaw);
+      sph(u.x, 1.66, u.z+0.02, 0.24, 0.26, 0.24, hex("#f1c29b"));
+      sph(u.x, 1.74, u.z+0.02, 0.28, 0.16, 0.29, hex("#eab308"), { em: 0.15 });
+      return;
+    }
+    // Pedestrian / Senior / Nanny body
+    const hScale = u.kind === "senior" ? 0.93 : 1.0;
+    const lp = L(-0.11, 0.42*hScale, swing), rp = L(0.11, 0.42*hScale, -swing);
+    box(lp[0],lp[1],lp[2], 0.15, 0.78*hScale, 0.16, hex("#334155"), yaw);
+    box(rp[0],rp[1],rp[2], 0.15, 0.78*hScale, 0.16, hex("#334155"), yaw);
+    box(u.x, 1.08*hScale, u.z, 0.38, 0.58*hScale, 0.24, hex(u.color||"#e11d48"), yaw);
+    sph(u.x, 1.54*hScale, u.z, 0.25, 0.27, 0.25, hex("#e8be9e"));
+    sph(u.x, 1.62*hScale, u.z-0.02, 0.26, 0.15, 0.26, u.kind==="senior"?hex("#cbd5e1"):hex("#3b2820"));
+    if (u.kind === "senior") {
+      // Aluminum walker right in front!
+      const wf = L(0, 0.46, 0.52);
+      box(wf[0], 0.82, wf[2], 0.54, 0.05, 0.05, hex("#d1d5db"), yaw);
+      [[-0.25,0.34],[0.25,0.34],[-0.25,0.68],[0.25,0.68]].forEach(([wx,wz])=>{
+        const p = L(wx, 0.41, wz);
+        cyl(p[0],p[1],p[2], 0.022, 0.82, hex("#cbd5e1"));
+      });
+    }
+    if (u.kind === "stroller") {
+      // Child stroller pushed ahead!
+      const st = L(0, 0.42, 0.78);
+      box(st[0], 0.42, st[2], 0.50, 0.42, 0.66, hex("#0284c7"), yaw);
+      const canopy = L(0, 0.76, 0.68);
+      box(canopy[0], canopy[1], canopy[2], 0.50, 0.26, 0.42, hex("#38bdf8"), yaw);
+      const kid = L(0, 0.68, 0.82);
+      sph(kid[0], kid[1], kid[2], 0.20, 0.20, 0.20, hex("#f3c7a2"));
+      [[-0.25,0.52],[0.25,0.52],[-0.25,1.02],[0.25,1.02]].forEach(([wx,wz])=>{
+        const p = L(wx, 0.13, wz);
+        cyl(p[0],p[1],p[2], 0.13, 0.06, hex("#181a1f"), {}, 0, Math.PI/2, yaw);
+      });
+    }
+  }
+
+  // =========================================================================
+  // 7. REAL-WORLD INCIDENT SCENARIOS (Grounded in Verified Public Records!)
+  // =========================================================================
+  const SCENARIOS = [
+    {
+      id: "luft2014",
+      short: "2014 Fatal Ped",
+      title: "Apr 4, 2014 · 12:23 PM — Senior Ped Fatal",
+      badge: "FATAL",
+      badgeClass: "bg-[var(--error)]/15 text-[var(--error)]",
+      src: "BPD + Council Item 41",
+      date: "Apr 4, 2014",
+      pcf: "No RRFB · 30 mph",
+      timeMode: "day",
+      duration: 8.0,
+      impactT: 0.56,
+      desc: "98yo resident of the NE senior living facility (Silverado) killed crossing Sacramento St before RRFBs existed (speed limit was 30 mph). Exact lane path reconstructed from Council Item 41.",
+      upgradeNote: "Safety Upgrade: Red arterial signal holds SB traffic during protected Walk phase — zero conflict.",
+      cam: "drone",
+      actors(t, up) {
+        const p = clamp(t / 8.0, 0, 1);
+        const hit = 0.56;
+        // Senior with walker crosses north zebra crosswalk from NE (Silverado) -> NW
+        let pedX, pedZ, pedYaw = -Math.PI/2;
+        if (!up) {
+          if (p < hit) {
+            const q = p / hit;
+            pedX = lerp(12.2, -4.9, q);
+            pedZ = bz(pedX) - XWALK_V;
+          } else {
+            // Reconstructed ~40 ft (~12m) throw trajectory south
+            const q = smooth(clamp((p - hit) / 0.22, 0, 1));
+            pedX = lerp(-4.9, -5.6, q);
+            pedZ = (bz(-4.9) - XWALK_V) + q * 11.5;
+          }
+        } else {
+          // Safely completes crossing across entire 4-lane street during Walk signal
+          pedX = lerp(12.2, -12.6, p);
+          pedZ = bz(pedX) - XWALK_V;
+        }
+        // SB car approaching at ~32 mph (~14.3 m/s) in SB fast lane
+        let carZ, braking = false;
+        if (!up) {
+          if (p < hit) carZ = lerp(-56, -7.8, p / hit);
+          else {
+            const q = 1 - Math.pow(1 - clamp((p - hit) / 0.28, 0, 1), 2);
+            carZ = lerp(-7.8, 12.5, q);
+            braking = true;
+          }
+        } else {
+          // Halts smoothly behind north limit line at red signal!
+          carZ = p < 0.35 ? lerp(-54, -12.5, smooth(p/0.35)) : -12.5;
+          braking = true;
+        }
+        return {
+          rrfb: false, // Pre-2016! No RRFBs installed yet
+          sigNS: "R", sigEW: "G", pedWalk: up,
+          flashImpact: !up && p >= hit && p < hit + 0.22,
+          impactPos: [-5.1, 0.2, bz(-5.1) - XWALK_V],
+          speedMph: up ? (p < 0.35 ? Math.round(lerp(25, 0, p/0.35)) : 0) : (p < hit ? 32 : Math.round(lerp(32, 0, clamp((p-hit)/0.28,0,1)))),
+          tti: up ? "STOPPED" : (p < hit ? `T-${((hit-p)*8).toFixed(1)}s` : "IMPACT"),
+          status: up ? "Protected" : (p < hit ? "No Signal" : "~40ft Throw"),
+          units: [
+            { role:"primary", kind:"sedan", x:SB_FAST, z:carZ, yaw:0, color:"#cbd5e1", braking },
+            { role:"vru", kind:"senior", x:pedX, z:pedZ, yaw:pedYaw, color:"#2563eb", wp: t*4.2 },
+            { role:"ambient", kind:"suv", x:NB_SLOW, z:lerp(54,-46,p), yaw:Math.PI, color:"#64748b" },
+          ],
+          throwArc: !up && p >= hit ? { x:-5.1, z1:bz(-5.1)-XWALK_V, z2:bz(-5.1)-XWALK_V+11.5 } : null,
+          sightline: { from:[SB_FAST, 1.3, carZ], to:[pedX, 1.1, pedZ], alert: !up && p > 0.35 && p < hit+0.05 },
+        };
+      }
+    },
+    {
+      id: "stroller2022",
+      short: "2022 Stroller Hit",
+      title: "Oct 4, 2022 · 3:26 PM — Nanny & Stroller (Realistic Turn)",
+      badge: "INJURY",
+      badgeClass: "bg-[var(--warning)]/20 text-[var(--warning)]",
+      src: "Berkeley Scanner + BPD",
+      date: "Oct 4, 2022",
+      pcf: "VC 21950(a) Turn",
+      timeMode: "day",
+      duration: 9.0,
+      impactT: 0.72,
+      desc: "Police summary: nanny + 2yo in stroller heading WB on Bancroft struck turning south onto Sacramento. Realistic 22-ft turning radius crosses NB lanes & median break first, then arcs cleanly into SB lanes hitting them on the WEST half.",
+      upgradeNote: "Safety Upgrade: LPI protected Walk phase + median diverter holds turning cars until pedestrians clear the entire crosswalk.",
+      cam: "drone",
+      actors(t, up) {
+        const p = clamp(t / 9.0, 0, 1);
+        const hit = 0.72;
+        // Nanny & stroller crossing WB on south crosswalk: east curb -> median -> west/SB lanes (-5.1)!
+        const pedX = !up
+          ? (p < hit ? lerp(11.8, -5.0, p / hit) : lerp(-5.0, -5.8, smooth(clamp((p - hit) / 0.14, 0, 1))))
+          : lerp(11.8, -11.8, p);
+        const pedZ = bz(pedX) + XWALK_V;
+        // True circular-arc WB -> SB left turn (R = 6.7m) with tangent-locked heading (ZERO slip!)
+        let car, braking = false;
+        const impactDist = PATH_STROLLER_TURN.len - 2.3;
+        if (!up) {
+          if (p < hit) {
+            const s = (p / hit) * impactDist;
+            car = samplePath(PATH_STROLLER_TURN, s);
+          } else {
+            const s = lerp(impactDist, PATH_STROLLER_TURN.len, smooth(clamp((p - hit) / 0.14, 0, 1)));
+            car = samplePath(PATH_STROLLER_TURN, s);
+            braking = true;
+          }
+        } else {
+          // Holds cleanly behind outer stop bar during LPI protected walk!
+          const holdS = 10.6;
+          car = samplePath(PATH_STROLLER_TURN, p < 0.28 ? lerp(0, holdS, smooth(p / 0.28)) : holdS);
+          braking = true;
+        }
+        return {
+          rrfb: !up,
+          sigNS: "R", sigEW: "R", pedWalk: true,
+          flashImpact: !up && p >= hit && p < hit + 0.18,
+          impactPos: [SB_FAST, 0.2, bz(SB_FAST) + XWALK_V],
+          speedMph: up ? (p < 0.28 ? Math.round(lerp(20, 0, p / 0.28)) : 0) : (p < hit ? 16 : 0),
+          tti: up ? "YIELDED" : (p < hit ? `T-${((hit - p) * 9.0).toFixed(1)}s` : "IMPACT"),
+          status: up ? "LPI Active" : (p < hit ? (p / hit < 0.52 ? "Crossing Median" : "Arcing Left") : "West Crosswalk"),
+          verdict: !up
+            ? { ok: false, title: "UNPROTECTED TURN CONFLICT", sub: "Real ~22 ft turn radius brings WB left-turner straight into west crosswalk" }
+            : { ok: true,  title: "PROTECTED LPI WALK PHASE", sub: "Signal holds turning cars behind stop bar until stroller clears" },
+          units: [
+            { role:"primary", kind:"suv", x:car.x, z:car.z, yaw:car.yaw, color:"#1e40af", braking },
+            { role:"vru", kind:"stroller", x:pedX, z:pedZ, yaw:-Math.PI/2 + SKEW_ANGLE, color:"#be123c", wp: t * 4.8 },
+            { role:"ambient", kind:"bus", x:NB_SLOW, z:lerp(56, -54, p), yaw:Math.PI, color:"#f8fafc" },
+          ],
+          sightline: { from:[car.x, 1.35, car.z], to:[pedX, 1.0, pedZ], alert: !up && p > 0.44 && p < hit + 0.05 },
+        };
+      }
+    },
+    {
+      id: "median2024",
+      short: "2024 Median Spin",
+      title: "Mar 13, 2024 · 12:08 PM — Stop-Sign Blow & Median Spin",
+      badge: "MINOR INJ",
+      badgeClass: "bg-[var(--warning)]/20 text-[var(--warning)]",
+      src: "BPD + Eyewitness Match",
+      date: "Mar 13, 2024",
+      pcf: "VC 22450(a) / 21802(a)",
+      timeMode: "day",
+      duration: 8.5,
+      impactT: 0.50,
+      desc: "BPD Minor Injury matched to same-day r/berkeleyca witness: car blew stop control and struck a NB minivan, spinning it across 2 lanes onto the raised grass median (airbags deployed). Approach caveat noted.",
+      upgradeNote: "Safety Upgrade: Physical median diverter eliminates cross-street through/left gap-running completely.",
+      cam: "median",
+      actors(t, up) {
+        const p = clamp(t / 8.5, 0, 1);
+        const hit = 0.50;
+        // EB car runs outer + median stop bar crossing into NB Sacramento lanes!
+        let cx, cz, cyaw, vx, vz, vyaw, braking = false;
+        if (!up) {
+          if (p < hit) {
+            const q = p / hit;
+            cx = lerp(-26, 3.2, q);
+            cz = bz(cx) + EB_LANE;
+            cyaw = Math.PI/2 + SKEW_ANGLE;
+            vx = NB_FAST; vz = lerp(42, 3.0, q); vyaw = Math.PI;
+          } else {
+            const q = smooth(clamp((p - hit) / 0.32, 0, 1));
+            cx = lerp(3.2, 6.2, q);
+            cz = lerp(bz(3.2)+EB_LANE, bz(6.2)+EB_LANE-0.6, q);
+            cyaw = lerpAngle(Math.PI/2+SKEW_ANGLE, Math.PI/2-0.38, q);
+            braking = true;
+            // Minivan spins violently across 2 lanes UP onto the NORTH raised grass median!
+            vx = lerp(NB_FAST, 0.2, q);
+            vz = lerp(3.0, -13.5, q);
+            vyaw = Math.PI + q * Math.PI * 0.92;
+          }
+        } else {
+          // Diverter forces EB car to RIGHT TURN ONLY south onto Sacramento!
+          const q = clamp(p / 0.72, 0, 1);
+          if (q < 0.45) {
+            cx = lerp(-26, -11.5, q/0.45); cz = bz(cx)+EB_LANE; cyaw = Math.PI/2+SKEW_ANGLE;
+          } else {
+            const s = smooth((q-0.45)/0.55);
+            cx = lerp(-11.5, SB_SLOW, s); cz = lerp(bz(-11.5)+EB_LANE, 28, s);
+            cyaw = lerpAngle(Math.PI/2+SKEW_ANGLE, 0, s);
+          }
+          vx = NB_FAST; vz = lerp(44, -44, p); vyaw = Math.PI;
+        }
+        return {
+          rrfb: false,
+          sigNS: "G", sigEW: "R", pedWalk: false,
+          flashImpact: !up && p >= hit && p < hit + 0.22,
+          impactPos: [4.8, 0.25, 1.5],
+          speedMph: up ? 16 : (p < hit ? 28 : Math.round(lerp(28, 0, clamp((p-hit)/0.25,0,1)))),
+          tti: up ? "DIVERTED" : (p < hit ? `T-${((hit-p)*8.5).toFixed(1)}s` : "SPINOUT"),
+          status: up ? "No Conflict" : (p < hit ? "2-Stage Fail" : "On Median"),
+          skid: !up && p >= hit ? { x1:NB_FAST, z1:2.0, x2:0.2, z2:-13.5 } : null,
+          units: [
+            { role:"primary", kind:"sedan", x:cx, z:cz, yaw:cyaw, color:"#dc2626", braking },
+            { role:"other", kind:"van", x:vx, z:vz, yaw:vyaw, color:"#d97706", braking: !up && p>=hit },
+            { role:"police", kind:"police", x:SB_FAST, z: lerp(-68, -22, smooth(clamp((p-0.55)/0.45,0,1))), yaw:0, color:"#f8fafc", strobe: !up && p>0.6 },
+          ],
+          sightline: { from:[cx, 1.3, cz], to:[vx, 1.4, vz], alert: !up && p > 0.28 && p < hit+0.05 },
+        };
+      }
+    },
+    {
+      id: "bike2014",
+      short: "2014 Cyclist",
+      title: "Jun 26, 2014 · 9:36 AM — Speeding vs. Cyclist",
+      badge: "MINOR INJ",
+      badgeClass: "bg-[var(--warning)]/20 text-[var(--warning)]",
+      src: "SWITRS #6541968 + BPD",
+      date: "Jun 26, 2014",
+      pcf: "VC 22350 Unsafe Speed",
+      timeMode: "day",
+      duration: 8.0,
+      impactT: 0.54,
+      desc: "Verified SWITRS #6541968: car at fault for unsafe speed (VC 22350), minor cyclist injury. Shows how the dense SW evergreen trees & parked cars blind EB cyclists until they enter SB lanes.",
+      upgradeNote: "Safety Upgrade: Curb bulb-out, corner daylighting, green bike crossing & signal clear the sightline cone.",
+      cam: "ped",
+      actors(t, up) {
+        const p = clamp(t / 8.0, 0, 1);
+        const hit = 0.54;
+        // Cyclist riding EB on Bancroft past SW evergreen trees
+        const bx = !up ? (p < hit ? lerp(-24, -8.3, p/hit) : lerp(-8.3, -6.2, clamp((p-hit)/0.16,0,1))) : lerp(-24, 18, p);
+        const bz_ = bz(bx) + (up ? 2.4 : EB_LANE);
+        // Speeding SB car (38 mph!) in SB outer lane obscured by SW parked car/hedges
+        let cz, braking = false;
+        if (!up) {
+          cz = p < hit ? lerp(-64, -0.5, p/hit) : lerp(-0.5, 22, smooth(clamp((p-hit)/0.28,0,1)));
+          braking = p >= hit;
+        } else {
+          cz = p < 0.32 ? lerp(-55, -13.0, smooth(p/0.32)) : -13.0;
+          braking = true;
+        }
+        return {
+          rrfb: false,
+          sigNS: "R", sigEW: "G", pedWalk: up,
+          flashImpact: !up && p >= hit && p < hit + 0.2,
+          impactPos: [-8.3, 0.25, bz(-8.3)+EB_LANE],
+          speedMph: up ? (p<0.32?Math.round(lerp(24,0,p/0.32)):0) : (p<hit ? 38 : Math.round(lerp(38,0,clamp((p-hit)/0.28,0,1)))),
+          tti: up ? "CLEARED" : (p < hit ? `T-${((hit-p)*8).toFixed(1)}s` : "IMPACT"),
+          status: up ? "Daylighted" : (p < hit ? "Blind Corner" : "Car at Fault"),
+          units: [
+            { role:"primary", kind:"sedan", x:SB_SLOW, z:cz, yaw:0, color:"#334155", braking },
+            { role:"vru", kind:"bike", x:bx, z:bz_, yaw:Math.PI/2+SKEW_ANGLE, color:"#0ea5e9" },
+            { role:"ambient", kind:"pickup", x:NB_FAST, z:lerp(48, -48, p), yaw:Math.PI, color:"#9ca3af" },
+          ],
+          sightline: { from:[bx, 1.45, bz_], to:[SB_SLOW, 1.3, cz], alert: !up && p > 0.32 && p < hit+0.05 },
+        };
+      }
+    },
+    {
+      id: "dui2026",
+      short: "2026 DUI Night",
+      title: "Aug 14, 2026 · 11:50 PM — DUI Hit & Run Arrest",
+      badge: "DUI ARREST",
+      badgeClass: "bg-[var(--error)]/15 text-[var(--error)]",
+      src: "BPD + CAD #00035639",
+      date: "Aug 14, 2026",
+      pcf: "VC 23152(a) / 20002(a)",
+      timeMode: "night",
+      duration: 8.5,
+      impactT: 0.48,
+      desc: "Verified late-night DUI hit-and-run arrest (1 car vs. 1 parked car at 11:50 PM PDT). Low visibility, wide arterial lanes, and fast nighttime approach speeds raise severity.",
+      upgradeNote: "Safety Upgrade: Curb bulb-outs narrow the arterial throat & deflect late-night drift before reaching parked vehicles.",
+      cam: "drone",
+      actors(t, up) {
+        const p = clamp(t / 8.5, 0, 1);
+        const hit = 0.48;
+        let cx, cz, cyaw, braking = false;
+        if (!up) {
+          if (p < hit) {
+            const q = p / hit;
+            cz = lerp(52, 22, q);
+            cx = NB_SLOW + Math.sin(q * Math.PI * 3.0) * 1.6 + q * 1.9;
+            cyaw = Math.PI + Math.cos(q * Math.PI * 3.0) * 0.14;
+          } else {
+            const q = (p - hit) / (1 - hit);
+            cx = lerp(11.3, 6.4, smooth(clamp(q*2,0,1)));
+            cz = lerp(22, -48, q);
+            cyaw = Math.PI - Math.sin(q*Math.PI)*0.12;
+            braking = q < 0.18;
+          }
+        } else {
+          // Chicanes/bulb-out keeps vehicle inside lane
+          cz = lerp(52, -42, p);
+          cx = NB_FAST + Math.sin(p*Math.PI*2)*0.25;
+          cyaw = Math.PI;
+        }
+        return {
+          rrfb: false,
+          sigNS: "G", sigEW: "R", pedWalk: false,
+          flashImpact: !up && p >= hit && p < hit + 0.18,
+          impactPos: [11.5, 0.4, 21.5],
+          speedMph: up ? 22 : (p < hit ? 41 : 34),
+          tti: up ? "SLOWED" : (p < hit ? `T-${((hit-p)*8.5).toFixed(1)}s` : "HIT & RUN"),
+          status: up ? "Chicane Calm" : (p < hit ? "Swerving" : "Arrested"),
+          units: [
+            { role:"primary", kind:"sedan", x:cx, z:cz, yaw:cyaw, color:"#94a3b8", braking },
+            { role:"police", kind:"police", x:NB_FAST, z:lerp(72, -16, smooth(clamp((p-0.38)/0.62,0,1))), yaw:Math.PI, color:"#f8fafc", strobe: !up && p>0.42 },
+          ],
+          sightline: null,
+        };
+      }
+    },
+    {
+      id: "glare2026",
+      short: "2026 Median Trap",
+      title: "Jul 11, 2026 · 5:17 PM — Fail-to-Yield Under Glare",
+      badge: "POSS. INJ",
+      badgeClass: "bg-[var(--warning)]/20 text-[var(--warning)]",
+      src: "BPD + CAD #00030192",
+      date: "Jul 11, 2026",
+      pcf: "VC 21802(a) Yield",
+      timeMode: "dusk",
+      duration: 8.5,
+      impactT: 0.62,
+      desc: "Verified VC 21802(a) injury crash during peak golden-hour glare. Shows an SUV trapped inside the 22-ft median gap (rear bumper exposed to SB lane) before shooting out into NB traffic.",
+      upgradeNote: "Safety Upgrade: Signal + median diverter eliminates unprotected gap-selection under sunset glare.",
+      cam: "median",
+      actors(t, up) {
+        const p = clamp(t / 8.5, 0, 1);
+        const hit = 0.62;
+        let sx, sz, syaw, nx, nz, braking = false;
+        if (!up) {
+          if (p < 0.36) {
+            sx = lerp(-18, -0.3, smooth(p/0.36)); sz = bz(sx)+EB_LANE; syaw = Math.PI/2+SKEW_ANGLE;
+          } else if (p < 0.50) {
+            // Trapped in the ~22 ft median! Rear bumper protrudes into SB inner lane!
+            sx = -0.3; sz = bz(sx)+EB_LANE; syaw = Math.PI/2+SKEW_ANGLE; braking = true;
+          } else if (p < hit) {
+            sx = lerp(-0.3, 5.1, (p-0.50)/(hit-0.50)); sz = bz(sx)+EB_LANE; syaw = Math.PI/2+SKEW_ANGLE;
+          } else {
+            sx = lerp(5.1, 7.6, smooth(clamp((p-hit)/0.16,0,1))); sz = bz(sx)+EB_LANE-0.8; syaw = Math.PI/2+0.35; braking = true;
+          }
+          nz = p < hit ? lerp(58, 2.4, p/hit) : lerp(2.4, -1.5, smooth(clamp((p-hit)/0.14,0,1)));
+          nx = NB_FAST;
+        } else {
+          // Diverted cleanly — zero median trap!
+          const q = clamp(p/0.75, 0, 1);
+          if (q < 0.45) { sx = lerp(-18, -11.4, q/0.45); sz = bz(sx)+EB_LANE; syaw = Math.PI/2+SKEW_ANGLE; }
+          else { const s = smooth((q-0.45)/0.55); sx = lerp(-11.4, SB_SLOW, s); sz = lerp(bz(-11.4)+EB_LANE, 26, s); syaw = lerpAngle(Math.PI/2+SKEW_ANGLE, 0, s); }
+          nx = NB_FAST; nz = lerp(58, -42, p);
+        }
+        return {
+          rrfb: false,
+          sigNS: "G", sigEW: "R", pedWalk: false,
+          flashImpact: !up && p >= hit && p < hit + 0.18,
+          impactPos: [NB_FAST, 0.25, 1.0],
+          speedMph: up ? 14 : (p<0.5 && p>0.36 ? 0 : 27),
+          tti: up ? "SAFE" : (p < hit ? `T-${((hit-p)*8.5).toFixed(1)}s` : "T-BONE"),
+          status: up ? "Protected" : (p>0.35 && p<0.5 ? "Bumper Exposed" : (p>=hit ? "VC 21802(a)" : "Glare Risk")),
+          units: [
+            { role:"primary", kind:"pickup", x:sx, z:sz, yaw:syaw, color:"#15803d", braking },
+            { role:"other", kind:"sedan", x:nx, z:nz, yaw:Math.PI, color:"#e2e8f0", braking: !up && p>=hit },
+            { role:"ambient", kind:"suv", x:SB_FAST, z:lerp(-60, 40, p), yaw:0, color:"#475569" },
+          ],
+          sightline: { from:[sx, 1.5, sz], to:[nx, 1.3, nz], alert: !up && p > 0.36 && p < hit+0.05 },
+        };
+      }
+    },
+    {
+      id: "medianStack",
+      short: "3-Car Median Trap",
+      title: "Multi-Car Stacking — 3 NB Cars Left onto Bancroft",
+      badge: "HAZARD",
+      badgeClass: "bg-[var(--error)]/15 text-[var(--error)]",
+      src: "VC 21801 / 22526",
+      date: "Corridor Issue",
+      pcf: "22 ft Gap Overflow",
+      timeMode: "day",
+      duration: 9.0,
+      impactT: 0.72,
+      desc: "Shows what happens when 3 NB cars try to turn left onto WB Bancroft: Car #1 fills the 22-ft median, Car #2 follows mid-arc blocking NB Lane 1 & the crosswalk, Car #3 queues behind in the live fast lane.",
+      upgradeNote: "Right Way: 1 car max inside the gap — Cars #2 & #3 wait straight in NB Lane 1 BEFORE the south crosswalk until the median clears.",
+      cam: "sat",
+      actors(t, up) {
+        const p = clamp(t / 9.0, 0, 1);
+        // Key arc distances along PATH_NB_LEFT_WB:
+        // straight segment NB [42 -> 4.7] = 37.3m; 90° arc (R=6.2m) = 9.74m -> ends inside median at s ≈ 47.0m
+        const sStopMedian = 47.6; // Car #1 fills median break
+        const sTailgate   = 41.2; // Car #2 stuck mid-arc across crosswalk & NB Lane 1!
+        const sBeforeXwk  = 29.8; // Safe wait line BEFORE south crosswalk (z ≈ 12.2)!
+        if (!up) {
+          const c1 = samplePath(PATH_NB_LEFT_WB, p < 0.34 ? lerp(18, sStopMedian, smooth(p / 0.34)) : sStopMedian);
+          const c2 = samplePath(PATH_NB_LEFT_WB, p < 0.48 ? lerp(10, sTailgate, smooth(clamp((p - 0.12) / 0.36, 0, 1))) : sTailgate);
+          const c3 = samplePath(PATH_NB_LEFT_WB, p < 0.62 ? lerp(2, sTailgate - 7.4, smooth(clamp((p - 0.24) / 0.38, 0, 1))) : sTailgate - 7.4);
+          const sbZ = lerp(-56, 38, p);
+          const nbZ = lerp(66, -34, smooth(clamp((p - 0.36) / 0.64, 0, 1)));
+          const nbX = p > 0.45 && p < 0.78 ? lerp(NB_FAST, NB_SLOW, Math.sin(clamp((p - 0.45) / 0.33, 0, 1) * Math.PI)) : NB_FAST;
+          return {
+            rrfb: false, sigNS: "G", sigEW: "R", pedWalk: false,
+            keepCurrentGeom: true,
+            flashImpact: p >= 0.68 && p < 0.84,
+            impactPos: [c2.x, 0.25, c2.z],
+            speedMph: 0,
+            tti: p < 0.48 ? `STACK ${Math.min(3, 1 + Math.floor(p * 5))} CARS` : "OVERHANG",
+            status: p > 0.42 ? "Crosswalk Blocked" : "1-Car Max Gap",
+            verdict: { ok: false, title: "WRONG — DO NOT STACK 2–3 CARS", sub: "Car #2 blocks the crosswalk & overhangs live NB Lane 1; Car #3 backs up traffic" },
+            marker3d: { x: c2.x, y: 3.1, z: c2.z, ok: false, text: "✗ DO NOT" },
+            units: [
+              { role:"primary", kind:"sedan", x:c1.x, z:c1.z, yaw:c1.yaw, color:"#dc2626", braking:true },
+              { role:"other",   kind:"suv",   x:c2.x, z:c2.z, yaw:c2.yaw, color:"#d97706", braking:true },
+              { role:"other",   kind:"sedan", x:c3.x, z:c3.z, yaw:c3.yaw, color:"#64748b", braking:true },
+              { role:"ambient", kind:"pickup", x:SB_FAST, z:sbZ, yaw:0, color:"#1e3a8a" },
+              { role:"ambient", kind:"sedan", x:nbX, z:nbZ, yaw:Math.PI, color:"#0f766e" },
+            ],
+            sightline: { from:[c2.x, 1.35, c2.z], to:[SB_FAST, 1.3, sbZ], alert: p > 0.40 },
+          };
+        } else {
+          // RIGHT WAY (VC 22526): Car #1 clears smoothly along full arc; #2 waits straight BEFORE crosswalk, then turns!
+          const c1 = samplePath(PATH_NB_LEFT_WB, lerp(18, PATH_NB_LEFT_WB.len, smooth(clamp(p / 0.54, 0, 1))));
+          const c2s = p < 0.42
+            ? lerp(10, sBeforeXwk, smooth(p / 0.42))
+            : lerp(sBeforeXwk, sStopMedian + 3.5, smooth(clamp((p - 0.42) / 0.54, 0, 1)));
+          const c2 = samplePath(PATH_NB_LEFT_WB, c2s);
+          const c3 = samplePath(PATH_NB_LEFT_WB, p < 0.65 ? lerp(2, sBeforeXwk - 7.6, smooth(p / 0.65)) : sBeforeXwk - 7.6);
+          return {
+            rrfb: false, sigNS: "G", sigEW: "R", pedWalk: false,
+            keepCurrentGeom: true,
+            flashImpact: false,
+            speedMph: 14,
+            tti: "1 AT A TIME",
+            status: "Queue Clear",
+            verdict: { ok: true, title: "RIGHT WAY — WAIT BEFORE CROSSWALK", sub: "Only 1 car uses the 22-ft gap; #2 & #3 wait straight in NB lane until it clears" },
+            marker3d: { x: c2.x, y: 3.1, z: c2.z, ok: true, text: "✓ WAIT HERE" },
+            units: [
+              { role:"primary", kind:"sedan", x:c1.x, z:c1.z, yaw:c1.yaw, color:"#16a34a" },
+              { role:"other",   kind:"suv",   x:c2.x, z:c2.z, yaw:c2.yaw, color:"#0284c7", braking: p < 0.44 },
+              { role:"other",   kind:"sedan", x:c3.x, z:c3.z, yaw:c3.yaw, color:"#64748b", braking:true },
+            ],
+            sightline: null,
+          };
+        }
+      }
+    },
+    {
+      id: "allstonRed",
+      short: "Allston Red Signal",
+      title: "Allston-Style Signal Trap — Red Light + Yield Triangles",
+      badge: "SIGNAL RULE",
+      badgeClass: "bg-[var(--primary)]/15 text-[var(--primary)]",
+      src: "BPD + CA MUTCD",
+      date: "Allston Way Model",
+      pcf: "Shark's Teeth = YIELD",
+      timeMode: "day",
+      duration: 9.0,
+      impactT: 0.65,
+      desc: "Models Sacramento & Allston Way (1 block north — NO STOP signs, traffic signal + painted white shark's-teeth yield triangles). Turning left on SB green puts you inside the median facing Allston's RED light.",
+      upgradeNote: "Right Way: Shark's teeth mean YIELD, not a red-light stop bar. When cross traffic & crosswalks are empty, proceed smoothly to clear the median!",
+      cam: "drone",
+      actors(t, up) {
+        const p = clamp(t / 9.0, 0, 1);
+        const sigNS = p < 0.72 ? "G" : p < 0.84 ? "Y" : "R";
+        const sigEW = "R";
+        // Key arc distances along PATH_SB_LEFT_EB:
+        // straight SB [-40 -> -4.5] = 35.5m; 90° arc (R=6.0m) = 9.42m -> ends inside median at s ≈ 44.9m facing EB!
+        const sYieldLine = 45.2;
+        const sFollowStuck = 38.6;
+        if (!up) {
+          // WRONG: panic-stops inside median at Allston's RED light despite EMPTY cross street, trapping Car #2!
+          const c1 = samplePath(PATH_SB_LEFT_EB, p < 0.42 ? lerp(16, sYieldLine, smooth(p / 0.42)) : sYieldLine);
+          const c2 = samplePath(PATH_SB_LEFT_EB, p < 0.56 ? lerp(6, sFollowStuck, smooth(clamp((p - 0.14) / 0.42, 0, 1))) : sFollowStuck);
+          return {
+            rrfb: false, forceSignals: true, yieldTeeth: true, useAllstonTex: true, keepCurrentGeom: true,
+            sigNS, sigEW, pedWalk: false,
+            flashImpact: false,
+            speedMph: p < 0.42 ? 15 : 0,
+            tti: p >= 0.42 ? "STUCK IN TRAP" : "TURNING",
+            status: p >= 0.42 ? "Cross Empty!" : "SB Green",
+            verdict: { ok: false, title: "WRONG — DO NOT STOP ON EMPTY RED", sub: "Allston's red light is NOT for you; stopping blocks SB traffic behind you" },
+            marker3d: { x: c1.x, y: 3.1, z: c1.z, ok: false, text: "✗ DO NOT STOP" },
+            units: [
+              { role:"primary", kind:"sedan", x:c1.x, z:c1.z, yaw:c1.yaw, color:"#f59e0b", braking: p >= 0.42 },
+              { role:"other",   kind:"suv",   x:c2.x, z:c2.z, yaw:c2.yaw, color:"#dc2626", braking: p >= 0.54 },
+              { role:"ambient", kind:"pickup", x:NB_SLOW, z:lerp(56, -48, p), yaw:Math.PI, color:"#475569" },
+            ],
+            sightline: null,
+          };
+        } else {
+          // RIGHT WAY: yields at shark's teeth, sees empty cross street, smoothly CLEARS the median trap!
+          const c1 = samplePath(PATH_SB_LEFT_EB, lerp(16, PATH_SB_LEFT_EB.len, smooth(clamp(p / 0.68, 0, 1))));
+          const c2 = samplePath(PATH_SB_LEFT_EB, lerp(6, PATH_SB_LEFT_EB.len - 4, smooth(clamp((p - 0.18) / 0.72, 0, 1))));
+          return {
+            rrfb: false, forceSignals: true, yieldTeeth: true, useAllstonTex: true, keepCurrentGeom: true,
+            sigNS, sigEW, pedWalk: false,
+            flashImpact: false,
+            speedMph: 16,
+            tti: "YIELD & GO",
+            status: "Trap Cleared",
+            verdict: { ok: true, title: "RIGHT WAY — YIELD & CLEAR MEDIAN", sub: "Shark's teeth = YIELD only; proceed forward once cross traffic & peds are clear" },
+            marker3d: { x: c1.x, y: 3.1, z: c1.z, ok: true, text: "✓ YIELD & GO" },
+            units: [
+              { role:"primary", kind:"sedan", x:c1.x, z:c1.z, yaw:c1.yaw, color:"#16a34a" },
+              { role:"other",   kind:"suv",   x:c2.x, z:c2.z, yaw:c2.yaw, color:"#0284c7" },
+            ],
+            sightline: null,
+          };
+        }
+      }
+    },
+    {
+      id: "free",
+      short: "Free Explore",
+      title: "Live Intersection · Normal Traffic Flow",
+      badge: "EXPLORE",
+      badgeClass: "bg-[var(--primary)]/15 text-[var(--primary)]",
+      src: "Satellite Geometry",
+      date: "Dec 19, 2026",
+      pcf: "47 Total Pins",
+      timeMode: "day",
+      duration: 12.0,
+      impactT: 0.99,
+      desc: "Orbit freely around the verified geometry of Sacramento St & Bancroft Way. Toggle 47 Crash Pins, Median Trap, Sightlines, or Safety Upgrade to inspect every corner.",
+      upgradeNote: "Safety Upgrade: All 4 legs gain crosswalks, protected signal timing, bulb-outs, green bike crossings & median diverter.",
+      cam: "sat",
+      actors(t, up) {
+        const p = (t % 12) / 12;
+        const pedLoop = (t % 10) / 10;
+        const sigNS = up ? (p < 0.52 ? "G" : p < 0.60 ? "Y" : "R") : "G";
+        const sigEW = up ? (p >= 0.62 && p < 0.92 ? "G" : p >= 0.92 ? "Y" : "R") : "R";
+        return {
+          rrfb: !up && (pedLoop < 0.55),
+          sigNS, sigEW, pedWalk: up && p >= 0.62 && p < 0.90,
+          flashImpact: false,
+          speedMph: 25,
+          tti: "AMBIENT",
+          status: up ? "Upgraded" : "Current",
+          units: [
+            { role:"ambient", kind:"bus", x:SB_SLOW, z:lerp(-65, 65, p), yaw:0, color:"#f8fafc" },
+            { role:"ambient", kind:"suv", x:NB_FAST, z:lerp(65, -65, (p+0.3)%1), yaw:Math.PI, color:"#1d4ed8" },
+            { role:"ambient", kind:"sedan", x:NB_SLOW, z:lerp(65, -65, (p+0.72)%1), yaw:Math.PI, color:"#b91c1c" },
+            { role:"ambient", kind:"pickup", x:SB_FAST, z:lerp(-65, 65, (p+0.5)%1), yaw:0, color:"#475569" },
+            { role:"vru", kind:"senior", x:lerp(13,-13, pedLoop), z:bz(lerp(13,-13,pedLoop))-XWALK_V, yaw:-Math.PI/2, color:"#2563eb", wp: t*3.8 },
+          ],
+          sightline: null,
+        };
+      }
+    }
+  ];
+
+  // Parked cars along real non-red-curb segments (matching satellite + Street View!)
+  const PARKED_CARS = [
+    { kind:"sedan", x: -11.4, z: 24.5, yaw: 0, color:"#e5e7eb" },
+    { kind:"sedan", x: -11.4, z: 30.8, yaw: 0, color:"#f1f5f9" },
+    { kind:"suv",   x:  11.4, z: 22.0, yaw: Math.PI, color:"#475569" }, // Aug 2026 DUI hit-and-run target!
+    { kind:"sedan", x: -11.4, z: -31.5, yaw: 0, color:"#64748b" },
+    { kind:"sedan", x: -11.4, z: -38.0, yaw: 0, color:"#cbd5e1" },
+    { kind:"van",   x: -28.0, z: bz(-28.0)+3.6, yaw: Math.PI/2+SKEW_ANGLE, color:"#f8fafc" },
+    { kind:"sedan", x:  25.0, z: bz(25.0)+3.6, yaw: Math.PI/2+SKEW_ANGLE, color:"#334155" },
+    { kind:"sedan", x:  32.5, z: bz(32.5)-3.6, yaw: -Math.PI/2+SKEW_ANGLE, color:"#1e293b" },
+    { kind:"sedan", x: -24.5, z: bz(-24.5)-3.6, yaw: -Math.PI/2+SKEW_ANGLE, color:"#9ca3af" },
+  ];
+
+  // 47 Historical Crash Pins (41 formal BPD + 6 distinct 2026 CAD calls distributed across real conflict zones!)
+  const CRASH_PINS = (() => {
+    const pins = [];
+    const add = (n, x, z, spreadX, spreadZ, col, type) => {
+      for (let i=0;i<n;i++) {
+        const a = Math.sin(i*19.3 + x*3.1)*0.5;
+        const b = Math.cos(i*27.7 + z*2.3)*0.5;
+        pins.push({ x: x + a*spreadX, z: z + b*spreadZ, col, type });
+      }
+    };
+    add(5, 0.2, -XWALK_V, 16, 2.2, "#ef4444", "ped"); // 5 Ped (100% inj, 1 Fatal!)
+    add(7, -6.5, 1.5, 9, 10, "#f59e0b", "bike");       // 7 Bike (5 inj)
+    add(18, 4.2, 0.5, 11, 10, "#3b82f6", "mv");        // 18 MV (12 inj, 1 Serious!)
+    add(11, 11.4, 21.0, 2.0, 20, "#94a3b8", "park");   // 11 Parked
+    add(6, 0.0, 0.0, 14, 14, "#fbbf24", "cad");        // 6 distinct 2026 CAD calls (incl Dec 10 & Dec 19!)
+    return pins;
+  })();
+
+  // =========================================================================
+  // 8. APP STATE, CAMERA, & UI WIRING
+  // =========================================================================
+  const state = {
+    scIdx: 0,
+    isUpgrade: false,
+    timeMode: "day",
+    nightLights: 0,
+    playing: true,
+    t: 0,
+    speed: 1,
+    camMode: "drone",
+    ovSight: true,
+    ovTrap: true,
+    ovPins: false,
+    ovLabels: true,
+    // Spherical orbit camera
+    yaw: -0.52, pitch: 0.56, dist: 48,
+    tx: 0.8, ty: 1.0, tz: -1.0,
+    goalYaw: -0.52, goalPitch: 0.56, goalDist: 48,
+    goalTx: 0.8, goalTy: 1.0, goalTz: -1.0,
+  };
+
+  const CAM_PRESETS = {
+    drone:  { yaw: -0.52, pitch: 0.56, dist: 48, tx: 0.8, ty: 1.0, tz: -1.0 },
+    sat:    { yaw: 0.0,   pitch: 1.48, dist: 82, tx: 0.0, ty: 0.0, tz: 0.0 },
+    median: { yaw: -1.48, pitch: 0.14, dist: 23, tx: 1.0, ty: 1.5, tz: 1.2 },
+  };
+
+  const LIGHTING = {
+    day:   { sky:[0.58,0.78,0.98], fog:[0.74,0.84,0.94], sun:[1.0,0.96,0.88], sunDir:[0.55,0.82,0.42], ground:[0.40,0.42,0.36], ambSky:[0.62,0.74,0.92], density:0.0046, night:0.0, win:0.0 },
+    dusk:  { sky:[0.82,0.52,0.42], fog:[0.78,0.58,0.48], sun:[1.0,0.62,0.32], sunDir:[-0.92,0.22,0.28], ground:[0.30,0.25,0.24], ambSky:[0.58,0.46,0.54], density:0.0058, night:0.45, win:0.65 },
+    night: { sky:[0.05,0.08,0.16], fog:[0.06,0.09,0.16], sun:[0.42,0.50,0.74], sunDir:[-0.4,0.75,-0.5], ground:[0.08,0.09,0.12], ambSky:[0.14,0.18,0.28], density:0.0068, night:1.0, win:0.95 },
+  };
+
+  // Build Scenario Strip Buttons
+  const strip = document.getElementById("scen-strip");
+  SCENARIOS.forEach((s, i) => {
+    const btn = document.createElement("button");
+    btn.dataset.idx = i;
+    btn.className = "scen-btn shrink-0 text-left px-3 py-2 rounded-lg border transition cursor-pointer min-w-[156px] max-w-[190px]";
+    btn.innerHTML = `
+      <div class="flex items-center justify-between gap-1">
+        <span class="text-xs font-bold truncate">${s.short}</span>
+        <span class="w-2 h-2 rounded-full shrink-0" style="background:${s.badge==='FATAL'||s.badge==='DUI ARREST'?'var(--error)':s.badge==='EXPLORE'?'var(--primary)':'var(--warning)'}"></span>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] font-mono truncate">${s.date}</div>
+      <div class="text-xs text-[var(--muted-foreground)] truncate">${s.pcf}</div>
+    `;
+    btn.onclick = () => selectScenario(i);
+    strip.appendChild(btn);
+  });
+
+  function updateScenarioUI() {
+    const s = SCENARIOS[state.scIdx];
+    document.getElementById("sc-badge").textContent = s.badge;
+    document.getElementById("sc-badge").className = `inline-flex items-center px-1.5 py-0.5 rounded font-semibold text-xs ${s.badgeClass}`;
+    document.getElementById("sc-src").textContent = s.src;
+    document.getElementById("sc-title").textContent = s.title;
+    document.getElementById("sc-desc").textContent = s.desc;
+    const upNote = document.getElementById("sc-upgrade-note");
+    if (state.isUpgrade) { upNote.textContent = s.upgradeNote; upNote.classList.remove("hidden"); }
+    else upNote.classList.add("hidden");
+    document.getElementById("impact-tick").style.left = `${(s.impactT * 100).toFixed(1)}%`;
+    document.getElementById("impact-tick").style.display = s.id === "free" ? "none" : "block";
+    document.querySelectorAll(".scen-btn").forEach((el, idx) => {
+      el.className = "scen-btn shrink-0 text-left px-3 py-2 rounded-lg border transition cursor-pointer min-w-[156px] max-w-[190px] " +
+        (idx === state.scIdx
+          ? "border-[var(--primary)] bg-[var(--primary)]/10 text-[var(--foreground)] shadow-sm"
+          : "border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]/50");
+    });
+  }
+
+  function setTimeMode(mode) {
+    state.timeMode = mode;
+    document.querySelectorAll(".time-btn").forEach(b => {
+      const on = b.dataset.time === mode;
+      b.className = "time-btn px-2 py-1 rounded-md cursor-pointer " + (on ? "font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]");
+    });
+  }
+
+  function setCamMode(mode) {
+    state.camMode = mode;
+    if (CAM_PRESETS[mode]) {
+      const pr = CAM_PRESETS[mode];
+      const mobZoom = window.innerWidth < 560 ? 1.28 : 1.0;
+      state.goalYaw = pr.yaw; state.goalPitch = pr.pitch; state.goalDist = Math.min(110, pr.dist * mobZoom);
+      state.goalTx = pr.tx; state.goalTy = pr.ty; state.goalTz = pr.tz;
+    }
+    document.querySelectorAll(".cam-btn").forEach(b => {
+      const on = b.dataset.cam === mode;
+      b.className = "cam-btn px-2 py-1 rounded cursor-pointer " + (on ? "font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
+    });
+  }
+
+  function selectScenario(i) {
+    state.scIdx = i;
+    state.t = 0;
+    state.playing = true;
+    document.getElementById("btn-play").textContent = "Pause";
+    const s = SCENARIOS[i];
+    setTimeMode(s.timeMode);
+    setCamMode(s.cam);
+    updateScenarioUI();
+  }
+
+  // Controls listeners
+  document.getElementById("layout-current").onclick = () => {
+    state.isUpgrade = false;
+    document.getElementById("layout-current").className = "px-2.5 py-1 rounded-md font-semibold transition cursor-pointer bg-[var(--error)] text-[var(--primary-foreground)]";
+    document.getElementById("layout-upgrade").className = "px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+    updateScenarioUI();
+  };
+  document.getElementById("layout-upgrade").onclick = () => {
+    state.isUpgrade = true;
+    document.getElementById("layout-upgrade").className = "px-2.5 py-1 rounded-md font-semibold transition cursor-pointer bg-[var(--success)] text-[var(--primary-foreground)]";
+    document.getElementById("layout-current").className = "px-2.5 py-1 rounded-md font-medium transition cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+    updateScenarioUI();
+  };
+  document.getElementById("vd-wrong").onclick = () => { state.t = 0; document.getElementById("layout-current").click(); };
+  document.getElementById("vd-right").onclick = () => { state.t = 0; document.getElementById("layout-upgrade").click(); };
+  document.querySelectorAll(".time-btn").forEach(b => b.onclick = () => setTimeMode(b.dataset.time));
+  document.querySelectorAll(".cam-btn").forEach(b => b.onclick = () => setCamMode(b.dataset.cam));
+  document.querySelectorAll(".spd-btn").forEach(b => b.onclick = () => {
+    state.speed = parseFloat(b.dataset.spd);
+    document.querySelectorAll(".spd-btn").forEach(x => {
+      const on = x === b;
+      x.className = "spd-btn px-1.5 py-0.5 rounded cursor-pointer " + (on ? "font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)]");
+    });
+  });
+
+  document.getElementById("btn-play").onclick = (e) => {
+    state.playing = !state.playing;
+    e.target.textContent = state.playing ? "Pause" : "Play";
+  };
+  document.getElementById("btn-reset").onclick = () => { state.t = 0; state.playing = true; document.getElementById("btn-play").textContent = "Pause"; };
+  const scrubber = document.getElementById("scrubber");
+  scrubber.oninput = () => {
+    state.t = (Number(scrubber.value) / 1000) * SCENARIOS[state.scIdx].duration;
+  };
+  document.getElementById("toggle-card").onclick = (e) => {
+    const body = document.getElementById("info-card-body");
+    const hide = !body.classList.contains("hidden");
+    body.classList.toggle("hidden", hide);
+    e.target.textContent = hide ? "+" : "–";
+  };
+
+  function toggleOv(id, key, onCls) {
+    const el = document.getElementById(id);
+    el.onclick = () => {
+      state[key] = !state[key];
+      el.className = "ov-btn px-2 py-0.5 rounded cursor-pointer border " + (state[key] ? onCls : "text-[var(--muted-foreground)] border-transparent hover:border-[var(--border)]");
+    };
+  }
+  toggleOv("ov-sight", "ovSight", "font-medium bg-[var(--warning)]/20 text-[var(--warning)] border-[var(--warning)]/40");
+  toggleOv("ov-trap",  "ovTrap",  "font-medium bg-[var(--error)]/15 text-[var(--error)] border-[var(--error)]/30");
+  toggleOv("ov-pins",  "ovPins",  "font-medium bg-[var(--primary)]/15 text-[var(--primary)] border-[var(--primary)]/30");
+  toggleOv("ov-labels","ovLabels","font-medium bg-[var(--primary)]/15 text-[var(--primary)] border-[var(--primary)]/30");
+
+  // Orbit / Pan / Zoom Pointer Controls (Mouse + Touch Pinch!)
+  let dragging = false, panning = false, lx = 0, ly = 0, lastPinch = 0;
+  const vpEl = document.getElementById("viewport");
+  vpEl.addEventListener("contextmenu", e => e.preventDefault());
+  vpEl.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || e.target.closest("input") || e.target.closest("#info-card")) return;
+    dragging = true; panning = e.button === 2 || e.shiftKey; lx = e.clientX; ly = e.clientY;
+    if (state.camMode === "driver" || state.camMode === "ped" || state.camMode === "chase") setCamMode("drone");
+  });
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (panning) {
+      const f = state.goalDist * 0.0018;
+      const cos = Math.cos(state.goalYaw), sin = Math.sin(state.goalYaw);
+      state.goalTx -= (dx * cos - dy * sin) * f;
+      state.goalTz -= (dx * sin + dy * cos) * f;
+      state.goalTx = clamp(state.goalTx, -45, 45);
+      state.goalTz = clamp(state.goalTz, -45, 45);
+    } else {
+      state.goalYaw -= dx * 0.0065;
+      state.goalPitch = clamp(state.goalPitch + dy * 0.0055, 0.08, 1.50);
+    }
+  });
+  window.addEventListener("pointerup", () => dragging = false);
+  vpEl.addEventListener("wheel", e => {
+    e.preventDefault();
+    state.goalDist = clamp(state.goalDist * (1 + Math.sign(e.deltaY) * 0.11), 10, 115);
+  }, { passive: false });
+  vpEl.addEventListener("dblclick", e => {
+    if (e.target.closest("button")) return;
+    setCamMode("drone");
+  });
+  vpEl.addEventListener("touchmove", e => {
+    if (e.touches.length === 2) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (lastPinch > 0) state.goalDist = clamp(state.goalDist * (lastPinch / d), 10, 115);
+      lastPinch = d;
+    }
+  }, { passive: true });
+  vpEl.addEventListener("touchend", () => lastPinch = 0);
+
+  // =========================================================================
+  // 9. RESIZE & MAIN RENDER LOOP
+  // =========================================================================
+  function resize() {
+    const r = vpEl.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(2, Math.floor(r.width * dpr));
+    canvas.height = Math.max(2, Math.floor(r.height * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const labelsLayer = document.getElementById("labels-layer");
+  const STATIC_LABELS = [
+    { x: 30, y: 11, z: -28, text: "Silverado Memory Care (2235)", sub: "78' red curb" },
+    { x: -24, y: 7.5, z: -13, text: "NW · 1465/1475 Bancroft", sub: "63' red curb" },
+    { x: -20, y: 9.2, z: 16, text: "SW Evergreen Sightline Screen", warn: true },
+    { x: 24, y: 7.0, z: 16, text: "SE · 2301 Sacramento", sub: "36' red curb" },
+  ];
+
+  // Auto-collapse info card on narrow mobile phones so canvas stays clear
+  if (window.innerWidth < 520) {
+    document.getElementById("info-card-body").classList.add("hidden");
+    document.getElementById("toggle-card").textContent = "+";
+  }
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    const sc = SCENARIOS[state.scIdx];
+    if (state.playing) {
+      state.t += dt * state.speed;
+      if (state.t > sc.duration) state.t = 0;
+    }
+    scrubber.value = Math.round((state.t / sc.duration) * 1000);
+    document.getElementById("time-readout").textContent = `${state.t.toFixed(1)}s / ${sc.duration.toFixed(1)}s`;
+
+    const sim = sc.actors(state.t, state.isUpgrade);
+    document.getElementById("tel-speed").textContent = `${sim.speedMph} mph`;
+    document.getElementById("tel-tti").textContent = sim.tti;
+    document.getElementById("tel-status").textContent = sim.status;
+    document.getElementById("tel-status").style.color = state.isUpgrade ? "var(--success)" : "var(--error)";
+
+    // Lighting setup
+    const L = LIGHTING[state.timeMode];
+    state.nightLights = L.night;
+    gl.clearColor(L.sky[0], L.sky[1], L.sky[2], 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+
+    // Camera calculation (including POVs!)
+    let eye, tgt, upVec = [0,1,0];
+    const prim = sim.units.find(u => u.role === "primary");
+    const vru = sim.units.find(u => u.role === "vru");
+    if (state.camMode === "driver" && prim) {
+      const c = Math.cos(prim.yaw), s = Math.sin(prim.yaw);
+      eye = [prim.x + s*0.6, 1.38, prim.z + c*0.6];
+      tgt = [prim.x + s*22, 1.15, prim.z + c*22];
+    } else if (state.camMode === "ped" && vru) {
+      const c = Math.cos(vru.yaw), s = Math.sin(vru.yaw);
+      eye = [vru.x - s*0.8, 1.58, vru.z - c*0.8];
+      tgt = [vru.x + s*12, 1.25, vru.z + c*12];
+    } else if (state.camMode === "chase" && prim) {
+      const c = Math.cos(prim.yaw), s = Math.sin(prim.yaw);
+      eye = [prim.x - s*13, 5.2, prim.z - c*13];
+      tgt = [prim.x + s*6, 1.0, prim.z + c*6];
+    } else {
+      const k = 1 - Math.exp(-dt * 8);
+      state.yaw = lerp(state.yaw, state.goalYaw, k);
+      state.pitch = lerp(state.pitch, state.goalPitch, k);
+      state.dist = lerp(state.dist, state.goalDist, k);
+      state.tx = lerp(state.tx, state.goalTx, k);
+      state.ty = lerp(state.ty, state.goalTy, k);
+      state.tz = lerp(state.tz, state.goalTz, k);
+      eye = [
+        state.tx + Math.sin(state.yaw) * Math.cos(state.pitch) * state.dist,
+        state.ty + Math.sin(state.pitch) * state.dist,
+        state.tz + Math.cos(state.yaw) * Math.cos(state.pitch) * state.dist,
+      ];
+      tgt = [state.tx, state.ty, state.tz];
+    }
+    const compassDeg = (-state.yaw * 180 / Math.PI) + 4.5; // +4.5 deg real Berkeley Sac tilt!
+    document.getElementById("compass-svg").style.transform = `rotate(${compassDeg.toFixed(1)}deg)`;
+
+    const asp = canvas.width / canvas.height;
+    const proj = M4.persp(0.84, asp, 0.4, 340);
+    const view = M4.lookAt(eye, tgt, upVec);
+    const vp = M4.mul(proj, view);
+
+    gl.uniformMatrix4fv(loc.uVP, false, vp);
+    gl.uniform3fv(loc.uSunDir, L.sunDir);
+    gl.uniform3fv(loc.uSunColor, L.sun);
+    gl.uniform3fv(loc.uSkyColor, L.ambSky);
+    gl.uniform3fv(loc.uGroundColor, L.ground);
+    gl.uniform3fv(loc.uFogColor, L.fog);
+    gl.uniform1f(loc.uFogDensity, L.density);
+    gl.uniform3fv(loc.uCamPos, eye);
+    gl.uniform1f(loc.uNightLights, L.night);
+
+    // 1. GROUND PLANE (High-res satellite-matched canvas texture; texAllston has ZERO STOP stencils!)
+    const groundTex = sim.useAllstonTex
+      ? texAllston
+      : (state.isUpgrade && !sim.keepCurrentGeom ? texUpgrade : texCurrent);
+    draw(PLANE, M4.trs(0, 0, 0, 0,0,0, WORLD_HALF*2, 1, WORLD_HALF*2), [1,1,1], {
+      tex: groundTex
+    });
+
+    // 2. RAISED TURF-GRASS MEDIAN (exact 6.8m width, rounded concrete curb noses!)
+    const medCol = hex("#4c7c32"), curbCol = hex("#bcb8ae");
+    const drawMedian = (zStart, zEnd) => {
+      const len = Math.abs(zEnd - zStart), zMid = (zStart + zEnd)/2;
+      box(0, 0.09, zMid, MED_HALF_X*2, 0.18, len, curbCol);
+      box(0, 0.19, zMid, MED_HALF_X*2 - 0.36, 0.08, len - 0.36, medCol);
+      const noseZ = zStart > 0 ? zStart : zEnd;
+      cyl(0, 0.09, noseZ, MED_HALF_X, 0.18, curbCol);
+      cyl(0, 0.19, noseZ, MED_HALF_X - 0.18, 0.08, medCol);
+    };
+    drawMedian(-80, -MED_NOSE_V - 1.8);
+    drawMedian(MED_NOSE_V + 1.8, 80);
+
+    // Upgrade Mode: Physical Median Diverter + 4 Concrete Bulb-Outs! (hidden in protocol-comparison sims)
+    if (state.isUpgrade && !sim.keepCurrentGeom) {
+      // Narrow diverter blocking cross-street through/left car turns (leaves ped/bike refuge cut!)
+      box(0, 0.16, 0, 4.4, 0.32, 3.0, hex("#cbd5e1"));
+      box(0, 0.34, 0, 3.8, 0.08, 2.2, hex("#2f855a"));
+      // 4 Flex-post bollards flanking bike cut-through
+      [[-2.0,-2.0],[2.0,-2.0],[-2.0,2.0],[2.0,2.0]].forEach(([bx,bz_])=>{
+        cyl(bx, 0.45, bz_, 0.06, 0.9, hex("#eab308"));
+      });
+      // Concrete Corner Bulb-outs (extending 2.6m into Sac parking lanes!)
+      const bo = hex("#c7c3b8");
+      [[-11.5, -10.8],[11.5, -10.8],[-11.5, 10.8],[11.5, 10.8]].forEach(([bx,bz_])=>{
+        box(bx, 0.09, bz_+bz(bx), 2.8, 0.18, 6.2, bo);
+      });
+    }
+
+    // 3. EXACT CORNER BUILDINGS (OSM z19 footprints + Mar 2025 Street View colors!)
+    // NE: Silverado Berkeley Memory Care Community (2235 Sacramento St) — large 2-story courtyard!
+    drawHouse(38, -33, 30, 32, 7.6, "#dfd0b8", "#9a5d42", 0, "hip", L.win);
+    drawHouse(38, -33, 12, 10, 8.6, "#d4c3a7", "#854d36", 0, "flat", L.win); // rooftop core
+    // Dark wood balcony fascia on Silverado Sacramento facade
+    box(22.9, 3.9, -33, 0.4, 0.45, 31.5, hex("#5c3d2e"));
+    // Silverado monument sign (NE corner slope, clearly visible in Street View!)
+    box(18.0, 0.85, -10.2, 2.5, 1.3, 0.35, [1,1,1], 0.25, { tex: texSilverado, em: L.night*0.35 });
+
+    // NW: 1465/1475 Bancroft — olive/sage 1-story Spanish wing + 2-story brown wood-siding volume!
+    drawHouse(-23, -15, 10.5, 8.2, 4.0, "#7b846e", "#a85233", -SKEW_ANGLE, "hip", L.win);
+    drawHouse(-24, -22, 10.2, 7.8, 6.8, "#7b5f49", "#5c4a3c", -SKEW_ANGLE, "flat", L.win);
+    drawHouse(-23, -33, 11.0, 8.0, 4.2, "#c8bfa8", "#6d5b4e", 0, "hip", L.win); // 2230
+    drawHouse(-36, -15, 9.0, 12.0, 5.2, "#b5aa99", "#695d52", -SKEW_ANGLE, "hip", L.win); // 1437
+
+    // SW: 1464/1466 Bancroft — white stucco Spanish bungalow + red side fence!
+    drawHouse(-24, 15, 11.0, 9.2, 4.1, "#e5e2dc", "#a64f33", -SKEW_ANGLE, "hip", L.win);
+    box(-18.2, 1.0, 12.5, 0.22, 2.0, 6.5, hex("#9c3d32"), -SKEW_ANGLE); // red side fence
+    drawHouse(-25, 29, 9.6, 8.2, 4.2, "#c9b9a3", "#736355", 0, "hip", L.win); // 2304
+    drawHouse(-37, 17, 8.5, 12.5, 4.5, "#d8d1c5", "#6a6258", -SKEW_ANGLE, "hip", L.win); // 1460
+
+    // SE: 2301 Sacramento — cream Craftsman bungalow + 2305 dark slate 2-story + 2307 + 2300 Bancroft!
+    drawHouse(25, 14, 10.0, 9.2, 4.2, "#e8dfd0", "#64686f", 0, "hip", L.win); // 2301
+    box(17.8, 0.72, 12.6, 1.2, 1.4, 7.6, hex("#3c5e31")); // low green hedge
+    drawHouse(26, 27, 11.5, 8.5, 6.2, "#4b5563", "#374151", 0, "flat", L.win); // 2305
+    drawHouse(26, 39, 12.0, 8.5, 4.3, "#dfd8ca", "#6b665c", 0, "hip", L.win); // 2307
+    drawHouse(39, 12, 9.5, 10.5, 4.6, "#cfc4b0", "#5d554c", -SKEW_ANGLE, "hip", L.win); // 2300
+
+    // Background neighborhood context blocks
+    drawHouse(48, -14, 14, 12, 5.2, "#d8cbb8", "#8b5a3c", -SKEW_ANGLE, "hip", L.win);
+    drawHouse(-48, -18, 12, 14, 5.5, "#b7a994", "#635548", -SKEW_ANGLE, "hip", L.win);
+    drawHouse(-48, 22, 12, 12, 5.0, "#cbc3b6", "#5e564e", -SKEW_ANGLE, "hip", L.win);
+    drawHouse(48, 28, 12, 12, 4.8, "#d4c8b6", "#6b594b", 0, "hip", L.win);
+
+    // 4. TREES (Accurate real-world sightline hazards!)
+    // SW dense evergreen / redwood sightline screen (huge real-world hazard!)
+    drawEvergreenTree(-16.2, 11.2, 2.8, 12.8);
+    drawEvergreenTree(-17.8, 14.8, 3.0, 14.2);
+    drawEvergreenTree(-16.5, 19.5, 2.6, 11.5);
+    // Silverado NE slope mature deciduous canopy
+    drawDeciduousTree(19.0, -14.0, 4.6, 11.2);
+    drawDeciduousTree(22.5, -20.5, 4.0, 10.5);
+    drawDeciduousTree(27.0, -10.5, 4.2, 9.8);
+    // SE large street tree near 2301 & utility pole
+    drawDeciduousTree(17.5, 10.2, 4.2, 10.8);
+    // NW street tree north of driveway
+    drawDeciduousTree(-16.4, -18.2, 3.4, 9.6);
+    // Median trees (north & south, clear of immediate noses!)
+    drawDeciduousTree(0, -24, 3.0, 8.2);
+    drawDeciduousTree(0, -40, 3.2, 8.8);
+    drawDeciduousTree(0, 22, 3.4, 8.6);
+    drawDeciduousTree(0, 38, 3.2, 8.4);
+
+    // 5. SIGNAGE, RRFB POLES, TRAFFIC SIGNALS, OVERHEAD WIRES, HYDRANT
+    const rrfbFlash = sim.rrfb ? (Math.floor(now / 140) % 2 === 0 ? 1 : 2) : 0;
+    drawRRFBPole(-13.8, 8.2, 0, false, false, rrfbFlash, state.isUpgrade);
+    drawRRFBPole(13.8, -8.2, Math.PI, false, false, rrfbFlash, state.isUpgrade);
+    drawRRFBPole(0, -MED_NOSE_V - 1.4, 0, true, true, rrfbFlash, state.isUpgrade);
+    drawRRFBPole(0, MED_NOSE_V + 1.4, Math.PI, true, false, rrfbFlash, state.isUpgrade);
+
+    const showSignals = state.isUpgrade || !!sim.forceSignals;
+    if (!showSignals) {
+      // Exact 4 real-world STOP signs (2 outer + 2 inside median!)
+      drawStopSign(-13.7, 4.6 + bz(-13.7), Math.PI/2);
+      drawStopSign(13.7, -4.6 + bz(13.7), -Math.PI/2);
+      drawStopSign(2.8, 3.8 + bz(2.8), Math.PI/2);
+      drawStopSign(-2.8, -3.8 + bz(-2.8), -Math.PI/2);
+    } else {
+      // 4-Corner Overhead Signal Mast Arms!
+      drawSignalMast(-12.2, -9.2,  8.5, 0, sim.sigNS, sim.pedWalk);
+      drawSignalMast( 12.2,  9.2, -8.5, 0, sim.sigNS, sim.pedWalk);
+      drawSignalMast(-13.5,  5.6,  0, -4.5, sim.sigEW, sim.pedWalk);
+      drawSignalMast( 13.5, -5.6,  0,  4.5, sim.sigEW, sim.pedWalk);
+    }
+    // (Flush white triangular "Shark's Teeth" yield lines are painted directly on texAllston!)
+
+    // NW white fire hydrant + concrete yellow ped pedestals (verified in Street View!)
+    cyl(-13.9, 0.45, -8.9, 0.16, 0.9, hex("#f1f5f9"));
+    box(-14.2, 0.45, -10.5, 0.35, 0.9, 0.35, hex("#d4d4d8"));
+    box(-14.2, 1.05, -10.5, 0.12, 0.55, 0.08, hex("#eab308"));
+    box(14.1, 0.45, 7.6, 0.35, 0.9, 0.35, hex("#d4d4d8"));
+    box(14.1, 1.05, 7.6, 0.12, 0.55, 0.08, hex("#eab308"));
+
+    // Overhead Wood Utility Poles & Wires (south side of Bancroft Way!)
+    [[-45, bz(-45)+5.6], [-14.4, bz(-14.4)+5.8], [14.6, bz(14.6)+5.9], [45, bz(45)+5.6]].forEach(([px,pz])=>{
+      cyl(px, 5.2, pz, 0.16, 10.4, hex("#5c4433"));
+      box(px, 9.8, pz, 0.14, 0.14, 2.2, hex("#5c4433"), -SKEW_ANGLE);
+    });
+    // Overhead cables spanning east-west across intersection
+    [-0.7, 0.7].forEach(oy => {
+      box(0, 9.9, 5.8 + oy, 92, 0.05, 0.05, hex("#1f2329"), SKEW_ANGLE);
+    });
+
+    // 6. PARKED CARS (respecting Upgrade daylighting!)
+    PARKED_CARS.forEach((pc, idx) => {
+      if (state.isUpgrade && idx === 2) return; // Corner daylighting clears parked car at corner!
+      drawVehicle(pc, false, 0, 0);
+    });
+
+    // 7. DYNAMIC ACTORS (Vehicles, Cyclists, Pedestrians, Strollers!)
+    sim.units.forEach(u => {
+      if (u.kind === "senior" || u.kind === "stroller" || u.kind === "bike") {
+        drawVRU(u, u.wp || state.t * 4.5);
+      } else {
+        drawVehicle(u, !!u.braking, state.nightLights, now/1000);
+      }
+    });
+
+    // 8. TRANSPARENT OVERLAYS (Sightline Cone, Median Overhang Trap, Throw Arc, Skid Marks, Shockwave, Crash Pins!)
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+
+    // Median Trap Overhang Highlight (shows exact ~22 ft gap risk!)
+    if (state.ovTrap && !state.isUpgrade) {
+      box(0, 0.05, 0, MED_HALF_X*2, 0.02, 7.6, hex("#ef4444"), -SKEW_ANGLE, { alpha: 0.18, em: 0.4 });
+      // Protrusion warning strips right along SB/NB inner edges!
+      box(-MED_HALF_X-0.35, 0.06, 0, 0.6, 0.02, 7.2, hex("#f59e0b"), -SKEW_ANGLE, { alpha: 0.42, em: 0.6 });
+      box( MED_HALF_X+0.35, 0.06, 0, 0.6, 0.02, 7.2, hex("#f59e0b"), -SKEW_ANGLE, { alpha: 0.42, em: 0.6 });
+    }
+
+    // Headlight cones at dusk/night
+    if (state.nightLights > 0.2) {
+      sim.units.filter(u => !["senior","stroller","bike"].includes(u.kind)).forEach(u => {
+        const len = 13;
+        const yaw = u.yaw - Math.PI/2;
+        draw(CONE_FOV, M4.trs(u.x, 0.08, u.z, yaw, 0, 0, len, 1, len), [1.0,0.95,0.72], {
+          alpha: 0.22 * state.nightLights, em: 0.9
+        });
+      });
+    }
+
+    // Live Sightline Cone between approaching vehicle & VRU/conflicting car
+    if (state.ovSight && sim.sightline) {
+      const [fx,fy,fz] = sim.sightline.from;
+      const [tx,ty,tz] = sim.sightline.to;
+      const dx = tx - fx, dz = tz - fz, d = Math.hypot(dx, dz);
+      const yaw = Math.atan2(dx, dz);
+      const col = sim.sightline.alert ? hex("#ef4444") : hex("#f59e0b");
+      box((fx+tx)/2, 0.12, (fz+tz)/2, 0.26, 0.04, d, col, yaw, { alpha: 0.65, em: 0.9 });
+      draw(RING, M4.trs(tx, 0.10, tz, 0,0,0, 1.5,1,1.5), col, { alpha: 0.55, em: 0.9 });
+    }
+
+    // Throw distance arc (2014 fatal ped)
+    if (sim.throwArc) {
+      const zMid = (sim.throwArc.z1 + sim.throwArc.z2)/2;
+      const len = Math.abs(sim.throwArc.z2 - sim.throwArc.z1);
+      box(sim.throwArc.x, 0.09, zMid, 0.65, 0.03, len, hex("#ef4444"), 0, { alpha: 0.55, em: 0.85 });
+    }
+
+    // Skid marks (2024 median spin!)
+    if (sim.skid) {
+      const dx = sim.skid.x2 - sim.skid.x1, dz = sim.skid.z2 - sim.skid.z1, len = Math.hypot(dx,dz);
+      const yaw = Math.atan2(dx, dz);
+      box((sim.skid.x1+sim.skid.x2)/2 - 0.6, 0.05, (sim.skid.z1+sim.skid.z2)/2, 0.22, 0.02, len, [0.06,0.06,0.06], yaw, { alpha: 0.72 });
+      box((sim.skid.x1+sim.skid.x2)/2 + 0.6, 0.05, (sim.skid.z1+sim.skid.z2)/2, 0.22, 0.02, len, [0.06,0.06,0.06], yaw, { alpha: 0.72 });
+    }
+
+    // Impact shockwave expanding ring!
+    if (sim.flashImpact && sim.impactPos) {
+      const pulse = 1.2 + ((now % 650) / 650) * 6.5;
+      draw(RING, M4.trs(sim.impactPos[0], 0.14, sim.impactPos[2], 0,0,0, pulse, 1, pulse), hex("#ef4444"), {
+        alpha: Math.max(0, 0.9 - pulse/8.5), em: 1.0
+      });
+      sph(sim.impactPos[0], 0.9, sim.impactPos[2], 1.6, 1.6, 1.6, [1.0,0.45,0.1], { alpha: 0.6, em: 1.0 });
+    }
+
+    // 47 Historical Crash Pins (41 formal BPD + 6 CAD 2026)
+    if (state.ovPins) {
+      CRASH_PINS.forEach(pt => {
+        const c = hex(pt.col);
+        cyl(pt.x, 1.2, pt.z, 0.14, 2.4, c, { alpha: 0.85, em: 0.6 });
+        sph(pt.x, 2.6, pt.z, 0.85, 0.85, 0.85, c, { alpha: 0.9, em: 0.85 });
+      });
+    }
+
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+
+    // 9. VRU Visibility Halo (makes pedestrians/strollers/cyclists instantly legible in wide shots!)
+    if (vru) {
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      const vrCol = state.isUpgrade ? hex("#22c55e") : hex("#38bdf8");
+      draw(RING, M4.trs(vru.x, 0.11, vru.z, 0,0,0, 1.85, 1, 1.85), vrCol, { alpha: 0.85, em: 1.0 });
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    // 10. BIG VISUAL VERDICT BANNER (✗ Wrong vs ✓ Right Way)
+    const vBan = document.getElementById("verdict-banner");
+    if (sim.verdict) {
+      vBan.classList.remove("hidden");
+      vBan.style.borderColor = sim.verdict.ok ? "var(--success)" : "var(--error)";
+      const vIc = document.getElementById("verdict-icon");
+      vIc.textContent = sim.verdict.ok ? "✓" : "✗";
+      vIc.style.background = sim.verdict.ok ? "var(--success)" : "var(--error)";
+      const vT = document.getElementById("verdict-title");
+      vT.textContent = sim.verdict.title;
+      vT.style.color = sim.verdict.ok ? "var(--success)" : "var(--error)";
+      document.getElementById("verdict-sub").textContent = sim.verdict.sub;
+      document.getElementById("vd-wrong").className = "px-2 py-1 rounded-md text-xs font-bold cursor-pointer border " +
+        (!state.isUpgrade ? "bg-[var(--error)] text-white border-[var(--error)]" : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
+      document.getElementById("vd-right").className = "px-2 py-1 rounded-md text-xs font-bold cursor-pointer border " +
+        (state.isUpgrade ? "bg-[var(--success)] text-white border-[var(--success)]" : "border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
+    } else {
+      vBan.classList.add("hidden");
+    }
+
+    // 11. PROJECTED 3D -> 2D HTML LABELS (with HUD safe-zone clipping + bold ✗/✓ car marker!)
+    const extraMarkers = [];
+    if (sim.marker3d) {
+      const mp = M4.project(vp, sim.marker3d.x, sim.marker3d.y, sim.marker3d.z);
+      if (mp && mp.x > -0.95 && mp.x < 0.95 && mp.y > -0.9 && mp.y < 0.9) {
+        const mx = (mp.x * 0.5 + 0.5) * vpEl.clientWidth;
+        const my = (-mp.y * 0.5 + 0.5) * vpEl.clientHeight;
+        const mBg = sim.marker3d.ok ? "bg-[var(--success)]" : "bg-[var(--error)]";
+        extraMarkers.push(`<div class="absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full ${mBg} text-white font-black text-xs shadow-lg border-2 border-white whitespace-nowrap" style="left:${mx.toFixed(1)}px;top:${my.toFixed(1)}px">${sim.marker3d.text}</div>`);
+      }
+    }
+    if (state.ovLabels && vpEl.clientWidth >= 560) {
+      const rW = vpEl.clientWidth, rH = vpEl.clientHeight;
+      const items = [...STATIC_LABELS];
+      if (!sim.marker3d) {
+        if (sim.yieldTeeth) items.push({ x: 0, y: 2.9, z: -0.8, text: state.isUpgrade ? "Shark's Teeth: YIELD & GO" : "Shark's Teeth = YIELD (No Stop Sign!)", ok: state.isUpgrade, warn: !state.isUpgrade });
+        else if (!state.isUpgrade) items.push({ x: 0, y: 2.8, z: -1.0, text: "22 ft Median Trap (2-Stage Stop)", warn: true });
+        else if (!sim.keepCurrentGeom) items.push({ x: 0, y: 3.1, z: -1.0, text: "Median Diverter + Full Signal", ok: true });
+      }
+      labelsLayer.innerHTML = items.map(lb => {
+        const pr = M4.project(vp, lb.x, lb.y, lb.z);
+        if (!pr || pr.x < -0.96 || pr.x > 0.96 || pr.y < -0.92 || pr.y > 0.92) return "";
+        const sx = (pr.x * 0.5 + 0.5) * rW;
+        const sy = (-pr.y * 0.5 + 0.5) * rH;
+        // Skip labels overlapping top-left scenario card, top-right camera controls, or bottom verdict banner
+        if (sx < 470 && sy < 235) return "";
+        if (sx > rW - 525 && sy < 115) return "";
+        if (sim.verdict && sy > rH - 120) return "";
+        const cls = lb.warn
+          ? "border-[var(--error)]/60 text-[var(--error)]"
+          : lb.ok ? "border-[var(--success)]/60 text-[var(--success)]"
+          : "border-[var(--border)] text-[var(--foreground)]";
+        return `<div class="hud-glass absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded border ${cls} text-xs font-semibold whitespace-nowrap shadow-sm" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px">${lb.text}${lb.sub?` <span class="font-normal text-[var(--muted-foreground)]">${lb.sub}</span>`:""}</div>`;
+      }).join("") + extraMarkers.join("");
+    } else {
+      labelsLayer.innerHTML = extraMarkers.join("");
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  selectScenario(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

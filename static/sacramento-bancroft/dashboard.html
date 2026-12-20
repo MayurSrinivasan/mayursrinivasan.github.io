@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sacramento St &amp; Bancroft Way — Traffic Crash Analysis</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tab-btn[data-active="true"] {
+      color: var(--foreground);
+      border-bottom: 2px solid var(--primary);
+      font-weight: 600;
+    }
+    .tab-btn[data-active="false"] {
+      color: var(--muted-foreground);
+      border-bottom: 2px solid transparent;
+    }
+    .pill-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-btn[data-active="false"] {
+      background-color: var(--card);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      max-width: 260px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .heat-cell {
+      transition: transform 0.1s ease, outline 0.1s ease;
+    }
+    .heat-cell:hover {
+      outline: 2px solid var(--foreground);
+      z-index: 2;
+    }
+  </style>
+<style>@media(max-width:639px){#kpi-strip > :nth-child(5){grid-column:span 2 / span 2;}}</style>  <meta property="og:title" content="Sacramento St &amp; Bancroft Way — Interactive Crash Dashboard" />
+  <meta property="og:description" content="41 formal BPD collisions (2012–Oct 2026) plus 6 pending 2026 dispatch calls with interactive filters, heatmaps, and corridor context." />
+  <meta property="og:type" content="website" />
+
+<style id="gh-pages-theme">
+  :root, [data-theme="light"] {
+    --background: #f8fafc;
+    --content: #ffffff;
+    --card: #ffffff;
+    --sidebar: #f1f5f9;
+    --card-border: #e2e8f0;
+    --border: #cbd5e1;
+    --foreground: #0f172a;
+    --muted-foreground: #475569;
+    --placeholder: #64748b;
+    --code-foreground: #be123c;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --secondary: #e2e8f0;
+    --secondary-foreground: #0f172a;
+    --accent: #e2e8f0;
+    --link: #2563eb;
+    --success: #16a34a;
+    --warning: #d97706;
+    --error: #dc2626;
+    --chart-1: #2563eb;
+    --chart-2: #d97706;
+    --chart-3: #64748b;
+    --chart-4: #059669;
+    --chart-5: #7c3aed;
+    --chart-6: #db2777;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --background: #0b111a;
+      --content: #111827;
+      --card: #131c29;
+      --sidebar: #0f172a;
+      --card-border: #1e293b;
+      --border: #283548;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #fda4af;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --accent: #1e293b;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #f59e0b;
+      --chart-3: #64748b;
+      --chart-4: #10b981;
+      --chart-5: #a78bfa;
+      --chart-6: #f472b6;
+      color-scheme: dark;
+    }
+  }
+  [data-theme="dark"] {
+    --background: #0b111a;
+    --content: #111827;
+    --card: #131c29;
+    --sidebar: #0f172a;
+    --card-border: #1e293b;
+    --border: #283548;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --placeholder: #64748b;
+    --code-foreground: #fda4af;
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --secondary: #1e293b;
+    --secondary-foreground: #f1f5f9;
+    --accent: #1e293b;
+    --link: #60a5fa;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #ef4444;
+    --chart-1: #3b82f6;
+    --chart-2: #f59e0b;
+    --chart-3: #64748b;
+    --chart-4: #10b981;
+    --chart-5: #a78bfa;
+    --chart-6: #f472b6;
+    color-scheme: dark;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .site-nav-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .site-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .site-nav-links::-webkit-scrollbar { display: none; }
+  .site-nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--muted-foreground);
+    border: 1px solid transparent;
+    transition: 0.15s ease;
+  }
+  .site-nav-link:hover { color: var(--foreground); background: var(--accent); }
+  .site-nav-link.active {
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+  .theme-toggle-btn {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 13px;
+    cursor: pointer;
+    line-height: 1;
+  }
+</style>
+<script>
+  (function() {
+    try {
+      const saved = localStorage.getItem("sb_theme");
+      if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+    } catch (e) {}
+  })();
+  function toggleSiteTheme() {
+    const cur = document.documentElement.getAttribute("data-theme")
+      || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("sb_theme", next); } catch (e) {}
+    const btn = document.getElementById("site-theme-btn");
+    if (btn) btn.textContent = next === "dark" ? "Light" : "Dark";
+    window.dispatchEvent(new Event("themechange"));
+  }
+  document.addEventListener("DOMContentLoaded", function() {
+    const cur = document.documentElement.getAttribute("data-theme")
+      || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const btn = document.getElementById("site-theme-btn");
+    if (btn) btn.textContent = cur === "dark" ? "Light" : "Dark";
+  });
+</script>
+
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<nav class="site-nav" aria-label="Site navigation">
+  <div class="site-nav-inner">
+    <div class="site-nav-links">
+      <a href="/posts/sacramento-bancroft-crashes/" class="site-nav-link">Report</a>
+      <a href="/sacramento-bancroft/dashboard.html" class="site-nav-link active">Dashboard</a>
+      <a href="/sacramento-bancroft/simulator.html" class="site-nav-link">3D Simulator</a>
+    </div>
+    <button id="site-theme-btn" type="button" class="theme-toggle-btn" onclick="toggleSiteTheme()" aria-label="Toggle color theme">Theme</button>
+  </div>
+</nav>
+
+  <div id="tooltip" class="chart-tooltip bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-lg px-3 py-2 text-xs text-[var(--foreground)]"></div>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- Header -->
+    <header class="space-y-2 border-b border-[var(--border)] pb-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] font-medium text-[var(--foreground)]">Vision Zero High-Injury Street</span>
+            <span>Berkeley, CA · Districts 2 / 4</span>
+            <span>·</span>
+            <span>Data through Dec 19, 2026</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            Sacramento St &amp; Bancroft Way — Crash Analysis
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            41 official BPD collision reports (2012–Oct 1, 2026; plus 1 unextracted 2011 record) merged across <code class="text-[var(--code-foreground)]">"Way"</code> / <code class="text-[var(--code-foreground)]">"Wy"</code> spellings, paired with live 2026 CAD dispatch logs.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--error)]/40 bg-[var(--card)] text-[var(--foreground)] font-medium">
+            <span class="w-2 h-2 rounded-full bg-[var(--error)]"></span>
+            1 Fatal · 1 Serious Injury
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--warning)]/40 bg-[var(--card)] text-[var(--foreground)] font-medium">
+            <span class="w-2 h-2 rounded-full bg-[var(--warning)]"></span>
+            +6 Pending/CAD-Only in 2026
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section id="kpi-strip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></section>
+
+    <!-- Filter Bar -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-[var(--muted-foreground)] font-medium mr-1">Period:</span>
+          <button class="pill-btn px-2.5 py-1 rounded-md border text-xs cursor-pointer" data-filter="period" data-value="all" data-active="true">All (2012–26)</button>
+          <button class="pill-btn px-2.5 py-1 rounded-md border text-xs cursor-pointer" data-filter="period" data-value="pre" data-active="false">Pre-RRFB (2012–16)</button>
+          <button class="pill-btn px-2.5 py-1 rounded-md border text-xs cursor-pointer" data-filter="period" data-value="post" data-active="false">Post-RRFB (2017–26)</button>
+          <button class="pill-btn px-2.5 py-1 rounded-md border text-xs cursor-pointer" data-filter="period" data-value="recent" data-active="false">Recent (2021–26)</button>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+          <input id="toggle-cad" type="checkbox" checked class="accent-[var(--primary)]" />
+          <span>Show 2026 Pending / CAD-only (+6)</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs pt-2 border-t border-[var(--border)]">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] font-medium">Mode:</span>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="mode" data-value="all" data-active="true">All</button>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="mode" data-value="Pedestrian" data-active="false">Pedestrian</button>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="mode" data-value="Bicycle" data-active="false">Bicycle</button>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="mode" data-value="Motor Vehicle" data-active="false">Motor Vehicle</button>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="mode" data-value="Parked Vehicle" data-active="false">Parked Vehicle</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)] font-medium">Severity:</span>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="severity" data-value="all" data-active="true">All</button>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="severity" data-value="injury" data-active="false">Injury / Serious / Fatal</button>
+          <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-filter="severity" data-value="none" data-active="false">No Injury</button>
+        </div>
+        <span id="filter-count" class="ml-auto text-[var(--muted-foreground)] tabular-nums">Showing 41 formal records</span>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] text-xs sm:text-sm">
+      <button class="tab-btn px-3 py-2 cursor-pointer" data-tab="overview" data-active="true">Overview &amp; Trends</button>
+      <button class="tab-btn px-3 py-2 cursor-pointer" data-tab="causes" data-active="false">Causes &amp; Conflict Map</button>
+      <button class="tab-btn px-3 py-2 cursor-pointer" data-tab="time" data-active="false">Time &amp; Day Heatmap</button>
+      <button class="tab-btn px-3 py-2 cursor-pointer" data-tab="corridor" data-active="false">Corridor &amp; City Context</button>
+      <button class="tab-btn px-3 py-2 cursor-pointer" data-tab="log" data-active="false">Incident Explorer</button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <main class="space-y-4">
+      <!-- TAB 1: OVERVIEW -->
+      <section data-panel="overview" class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Annual Collisions (2012–2026)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Hover bars for exact counts. Dashed 2026 segment = unreviewed CAD / pending dispatch calls.</p>
+              </div>
+              <div class="flex items-center gap-1 text-xs">
+                <button id="stack-mode" class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-active="true">By Mode</button>
+                <button id="stack-sev" class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-active="false">By Severity</button>
+              </div>
+            </div>
+            <div id="chart-annual" class="w-full overflow-x-auto"></div>
+            <div id="legend-annual" class="flex flex-wrap gap-3 text-xs text-[var(--muted-foreground)] pt-1"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div>
+              <h2 class="text-sm font-semibold">Injury Rate by Road User</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Share of formal collisions causing injury, serious injury, or death.</p>
+            </div>
+            <div id="chart-mode-injury" class="w-full"></div>
+            <div class="pt-3 border-t border-[var(--border)] space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Sacramento / Bancroft (2012–26)</span><span class="font-semibold tabular-nums text-[var(--error)]">53.7%</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Sacramento / Bancroft (2021–25)</span><span class="font-semibold tabular-nums text-[var(--error)]">62.5%</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Berkeley Citywide (CCRS 2021–25)</span><span class="font-medium tabular-nums">48.0%</span></div>
+              <div class="flex justify-between"><span class="text-[var(--muted-foreground)]">California Statewide (CCRS 2021–25)</span><span class="font-medium tabular-nums">40.0%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pre vs Post RRFB -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">Before RRFB (~2012–2016)</div>
+            <div class="text-2xl font-bold tabular-nums">15 <span class="text-xs font-normal text-[var(--muted-foreground)]">crashes (3.0/yr)</span></div>
+            <div class="text-xs space-y-1 text-[var(--muted-foreground)]">
+              <div><strong class="text-[var(--foreground)]">53.3%</strong> injury rate (8 of 15) · <strong class="text-[var(--error)]">1 Fatal</strong> (Apr 2014)</div>
+              <div><strong class="text-[var(--foreground)]">46.7%</strong> involved Ped/Bike (7 of 15)</div>
+              <div>Top cause era (2012–18): Speed &amp; Turning</div>
+            </div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="text-xs font-medium text-[var(--muted-foreground)]">After RRFB (2017–Oct 2026)</div>
+            <div class="text-2xl font-bold tabular-nums">26 <span class="text-xs font-normal text-[var(--muted-foreground)]">formal (~2.7/yr)</span></div>
+            <div class="text-xs space-y-1 text-[var(--muted-foreground)]">
+              <div><strong class="text-[var(--foreground)]">53.8%</strong> injury rate (14 of 26) · <strong class="text-[var(--error)]">1 Serious</strong> (Dec 2025)</div>
+              <div><strong class="text-[var(--foreground)]">19.2%</strong> involved Ped/Bike (5 of 26) — incl. stroller crosswalk hit</div>
+              <div>Top cause era (2018–26): <strong class="text-[var(--foreground)]">VC 21802(a) Fail to Yield (30%)</strong></div>
+            </div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+            <div class="text-xs font-medium text-[var(--warning)]">Why the Beacon Wasn't Enough</div>
+            <p class="text-xs leading-relaxed text-[var(--muted-foreground)]">
+              RRFB flashing beacons (installed c. 2016–17 after Joseph Luft's fatal crossing) are <strong class="text-[var(--foreground)]">warning devices, not regulatory signals</strong>. While VRU share dipped, cross-street drivers failing to yield to 4-lane arterial traffic (<code class="text-[var(--code-foreground)]">VC 21802(a)</code>) surged — and 2026 has already logged <strong class="text-[var(--foreground)]">10 collision events</strong> (4 formal + 6 CAD-only/pending).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CAUSES & CONFLICT MAP -->
+      <section data-panel="causes" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Primary Collision Factors (PCF)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Official officer-cited violations across all 41 formal records (BPD splits by spelling/era).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 text-xs">
+                <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-pcf="all" data-active="true">Combined (41)</button>
+                <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-pcf="wy" data-active="false">2012–19 "Wy" (18)</button>
+                <button class="pill-btn px-2 py-0.5 rounded border cursor-pointer" data-pcf="way" data-active="false">2018–26 "Way" (23)</button>
+              </div>
+            </div>
+            <div id="chart-pcf" class="w-full"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div>
+              <h2 class="text-sm font-semibold">At-Fault Party Breakdown</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Zero pedestrians have been found at fault at this intersection in 14+ years.</p>
+            </div>
+            <div id="chart-fault" class="flex flex-col sm:flex-row items-center gap-6 py-2"></div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5">
+              <div class="font-semibold text-[var(--foreground)]">Key Shift: 2012–19 vs. 2018–26</div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">
+                In the earlier dataset (<code class="text-[var(--code-foreground)]">"Bancroft Wy"</code>, 2012–19), <strong class="text-[var(--foreground)]">unsafe speed (27.8%)</strong> and <strong class="text-[var(--foreground)]">unsafe turning (33.3%)</strong> dominated. In the recent dataset (<code class="text-[var(--code-foreground)]">"Bancroft Way"</code>, 2018–26), <strong class="text-[var(--foreground)]">failure to yield entering through highway — VC 21802(a) — jumped from 5.6% to 30.4% (7 of 23)</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schematic Conflict Diagram (Phase 2 Preview) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Schematic Conflict Pattern Map <span class="text-xs font-normal text-[var(--muted-foreground)]">(Preview for Phase 2 Interactive 3D Simulator)</span></h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Click a documented crash pattern to highlight vehicle/pedestrian trajectories on Sacramento St (4-lane divided w/ raised median) × Bancroft Way (stop-controlled).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button class="pill-btn px-2.5 py-1 rounded border cursor-pointer" data-conflict="yield" data-active="true">1. Stop-Sign / Yield T-Bone</button>
+              <button class="pill-btn px-2.5 py-1 rounded border cursor-pointer" data-conflict="ped_turn" data-active="false">2. Turn vs. Crosswalk</button>
+              <button class="pill-btn px-2.5 py-1 rounded border cursor-pointer" data-conflict="ped_fatal" data-active="false">3. Arterial Fatal Cross</button>
+              <button class="pill-btn px-2.5 py-1 rounded border cursor-pointer" data-conflict="dui_park" data-active="false">4. Late-Night DUI / Parked</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-center">
+            <div id="conflict-svg-wrap" class="lg:col-span-3 w-full overflow-x-auto"></div>
+            <div id="conflict-detail" class="lg:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-lg p-3.5 text-xs space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TIME & DAY HEATMAP -->
+      <section data-panel="time" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold">Day of Week × Time Block Heatmap (Pacific Time)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">All timestamps converted from UTC dashboard logs to <code class="text-[var(--code-foreground)]">America/Los_Angeles</code> (PST/PDT) and verified against news/CAD records.</p>
+          </div>
+          <div id="chart-heatmap" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div>
+              <h2 class="text-sm font-semibold">Hourly Distribution (PT)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Midday (10 AM–2 PM) accounts for <strong class="text-[var(--foreground)]">34.1%</strong> of formal crashes — contrasting with Berkeley citywide's 5 PM rush peak.</p>
+            </div>
+            <div id="chart-hourly" class="w-full overflow-x-auto"></div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div>
+              <h2 class="text-sm font-semibold">Monthly Seasonality</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">March (7), October (6), and September (5) lead — aligning with UC Berkeley semester &amp; daylight-transition windows.</p>
+            </div>
+            <div id="chart-monthly" class="w-full overflow-x-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CORRIDOR & CITY CONTEXT -->
+      <section data-panel="corridor" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+            <div>
+              <h2 class="text-sm font-semibold">Sacramento Street Corridor — Top 15 Intersections (2012–Oct 2026)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Stacked bars reveal how BPD's <code class="text-[var(--code-foreground)]">"Way"</code> vs <code class="text-[var(--code-foreground)]">"Wy"</code> spelling split masks true totals on Bancroft, Dwight, Allston, and Channing.</p>
+            </div>
+            <div id="chart-corridor" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+              <div class="text-xs font-semibold text-[var(--error)] uppercase tracking-wide">Capital Project Gap</div>
+              <h3 class="text-sm font-semibold">$14.29M Sacramento Crossings Improvement Project (Sept 2026)</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                On Sept 29, 2026, Berkeley City Council advanced a $10M ACTC/OBAG 4 grant application (+ $4.29M Measure FF match) citing:
+              </p>
+              <ul class="text-xs text-[var(--muted-foreground)] space-y-1 list-disc pl-4">
+                <li><strong class="text-[var(--foreground)]">17,000+ vehicles/day</strong>; average speeds exceed posted limit</li>
+                <li><strong class="text-[var(--foreground)]">246 injury/fatal collisions</strong> in 12 years (Channing–Alcatraz)</li>
+                <li><strong class="text-[var(--foreground)]">47%</strong> of severe/fatal crashes involve a pedestrian or cyclist</li>
+                <li>Scope adds signals, median diverters, curb extensions &amp; bus bulbs</li>
+              </ul>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--warning)]/50 text-xs text-[var(--foreground)]">
+                <strong>Gap:</strong> Scope begins at <strong>Channing Way</strong> — <strong>1 block south</strong> of Bancroft Way, leaving Bancroft without planned signalization or median diverters.
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-semibold">Berkeley Citywide Trend (2011–2026)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Total BPD-recorded collisions per year (16,534 total, 2011–Oct 2026).</p>
+              <div id="chart-citywide" class="w-full overflow-x-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2026 Top City Intersections -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">2026 Top Berkeley Collision Intersections (BPD Dashboard through Nov 2, 2026)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Even <em>before</em> the pending Oct 3, Dec 10, and Dec 19 CAD collisions are reviewed, Bancroft Way &amp; Sacramento St is tied #12 citywide.</p>
+            </div>
+          </div>
+          <div id="chart-2026-top" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: INCIDENT EXPLORER -->
+      <section data-panel="log" class="hidden space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold">Complete Incident Explorer</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">All 41 official BPD records (2012–Oct 1, 2026) + 12 BerkeleyCrime CAD logs (Dec 2025–Dec 19, 2026). Click any row to inspect details.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <input id="search-log" type="text" placeholder="Search notes, code, date..." class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] text-xs w-48 sm:w-56" />
+              <select id="log-source" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+                <option value="all">All Sources</option>
+                <option value="bpd">Official BPD (41)</option>
+                <option value="cad">CAD / Dispatch (12)</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <tr>
+                  <th class="py-2 px-3 font-medium whitespace-nowrap">Date (PT)</th>
+                  <th class="py-2 px-3 font-medium whitespace-nowrap">Time (PT)</th>
+                  <th class="py-2 px-3 font-medium whitespace-nowrap">Source</th>
+                  <th class="py-2 px-3 font-medium whitespace-nowrap">Severity / Call Type</th>
+                  <th class="py-2 px-3 font-medium whitespace-nowrap">Mode</th>
+                  <th class="py-2 px-3 font-medium">Details / Cross-References</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
+          </div>
+          <div id="log-detail" class="hidden p-3.5 rounded-lg bg-[var(--background)] border border-[var(--primary)]/40 text-xs space-y-1.5"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Data Sources & Limitations Footer -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)] space-y-2">
+      <div class="font-semibold text-[var(--foreground)]">Verified Data Sources &amp; Methodology Notes</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 leading-relaxed">
+        <div>• <strong>BPD Transparency Hub (ArcGIS Dashboard)</strong> — 41 formal reports (2012–Oct 1, 2026) + 1 unextracted 2011 record; timestamps converted from UTC to <code class="text-[var(--code-foreground)]">America/Los_Angeles</code> and spot-checked against 6 news/SWITRS/CAD records.</div>
+        <div>• <strong>BerkeleyCrime.com CAD Archive</strong> — 12 live/historical BPD &amp; BFD calls (Dec 13, 2025–Dec 19, 2026), revealing 6 collision calls not yet in the formal dashboard (including Dec 10 &amp; Dec 19, 2026).</div>
+        <div>• <strong>City of Berkeley Council Reports</strong> — Apr 7, 2015 (Item 41, senior zone/RRFB), May 28, 2021 (RRFB operational limits), 2024 &amp; 2025 BPD Annual Reports, Sept 29, 2026 (Sacramento Crossings $14.29M grant).</div>
+        <div>• <strong>Context &amp; Limitations</strong> — Granular injury severity began in 2023 (earlier injuries show "Unspecified Injury"). BPD takes up to ~3 months to publish reviewed reports. 2014 SWITRS Bike Crash Mapper record #6541968 and 2024 Reddit witness statement are cross-referenced as noted; CAD calls are dispatch classifications, not final fault determinations.</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ======= VERIFIED DATASETS =======
+    // All 41 official BPD records converted to Pacific Time via Python zoneinfo (UTC -> America/Los_Angeles)
+    const BPD_RECORDS = [
+      { id: "BPD-2026-1001", date: "2026-10-01", time: "9:45 AM", year: 2026, month: 10, dow: "Thu", hour: 9, label: "Bancroft Way", severity: "Possible Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Most recent formally reviewed BPD report on Transparency Hub." },
+      { id: "BPD-2026-0814", date: "2026-08-14", time: "11:50 PM", year: 2026, month: 8, dow: "Fri", hour: 23, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "CAD Arrest", note: "Matched CAD 2026-00035639: DUI alcohol (VC 23152a), hit & run property damage (VC 20002a), arrest (Bernard Clark, 65)." },
+      { id: "BPD-2026-0711", date: "2026-07-11", time: "5:17 PM", year: 2026, month: 7, dow: "Sat", hour: 17, label: "Bancroft Way", severity: "Possible Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "CAD Match", note: "Matched CAD 2026-00030192 / BFD 2026-00009595: VC 21802(a) failure to yield entering through highway; 1 possible injury; Engine 1 on scene in 6m08s." },
+      { id: "BPD-2026-0305", date: "2026-03-05", time: "1:17 PM", year: 2026, month: 3, dow: "Thu", hour: 13, label: "Bancroft Way", severity: "Possible Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Formal BPD collision report; UTC log 3/5/26 9:17 PM = 1:17 PM PST." },
+      { id: "BPD-2025-1211", date: "2025-12-11", time: "5:40 PM", year: 2025, month: 12, dow: "Thu", hour: 17, label: "Bancroft Way", severity: "Serious Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "Serious", note: "Serious Injury 2-car collision during winter dusk rush hour (UTC 12/12/25 1:40 AM)." },
+      { id: "BPD-2024-0813", date: "2024-08-13", time: "4:30 PM", year: 2024, month: 8, dow: "Tue", hour: 16, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "", note: "Property-damage collision involving parked vehicle." },
+      { id: "BPD-2024-0331", date: "2024-03-31", time: "3:12 AM", year: 2024, month: 3, dow: "Sun", hour: 3, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 2 Parked Vehicle", ref: "", note: "Late-night crash striking two parked vehicles." },
+      { id: "BPD-2024-0313", date: "2024-03-13", time: "12:08 PM", year: 2024, month: 3, dow: "Wed", hour: 12, label: "Bancroft Way", severity: "Minor Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "Eyewitness", note: "Matches same-day Reddit eyewitness report (r/berkeleyca): driver blew stop sign, struck rear of minivan, spun it across 2 lanes onto median; airbags deployed." },
+      { id: "BPD-2023-0511", date: "2023-05-11", time: "12:09 PM", year: 2023, month: 5, dow: "Thu", hour: 12, label: "Bancroft Way", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car, 1 Fixed Object", ref: "", note: "Two-vehicle crash also hitting a fixed object." },
+      { id: "BPD-2023-0429", date: "2023-04-29", time: "1:17 PM", year: 2023, month: 4, dow: "Sat", hour: 13, label: "Bancroft Way", severity: "Minor Injury", mode: "Pedestrian", involved: "1 Car, 1 Pedestrian", ref: "VRU", note: "Midday Saturday pedestrian injury crash (post-RRFB era)." },
+      { id: "BPD-2022-1221", date: "2022-12-21", time: "12:25 PM", year: 2022, month: 12, dow: "Wed", hour: 12, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "", note: "Midday parked-vehicle collision." },
+      { id: "BPD-2022-1114", date: "2022-11-14", time: "11:25 AM", year: 2022, month: 11, dow: "Mon", hour: 11, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car, 1 Fixed Object", ref: "", note: "Injury collision involving 2 cars and a fixed object." },
+      { id: "BPD-2022-1015", date: "2022-10-15", time: "11:47 AM", year: 2022, month: 10, dow: "Sat", hour: 11, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Second injury collision at this corner within 11 days in Oct 2022." },
+      { id: "BPD-2022-1004", date: "2022-10-04", time: "3:26 PM", year: 2022, month: 10, dow: "Tue", hour: 15, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Pedestrian", involved: "1 Car, 2 Pedestrian", ref: "Verified News", note: "Berkeley Scanner: Driver on Bancroft turning south onto Sacramento struck 35yo nanny pushing 2yo toddler in stroller in crosswalk. Nanny hospitalized (arm pain, dizziness, nausea); toddler unharmed." },
+      { id: "BPD-2022-0617", date: "2022-06-17", time: "9:40 AM", year: 2022, month: 6, dow: "Fri", hour: 9, label: "Bancroft Way", severity: "No Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "VRU", note: "Bicycle-vehicle collision; no reported injury." },
+      { id: "BPD-2022-0615", date: "2022-06-15", time: "9:25 AM", year: 2022, month: 6, dow: "Wed", hour: 9, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Solo", ref: "VRU", note: "Solo bicycle injury crash — 2 days before bike-car crash at same intersection." },
+      { id: "BPD-2022-0331", date: "2022-03-31", time: "6:38 PM", year: 2022, month: 3, dow: "Thu", hour: 18, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Evening commute injury collision." },
+      { id: "BPD-2022-0304", date: "2022-03-04", time: "8:01 PM", year: 2022, month: 3, dow: "Fri", hour: 20, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Friday night 2-car injury collision." },
+      { id: "BPD-2021-1229", date: "2021-12-29", time: "4:30 PM", year: 2021, month: 12, dow: "Wed", hour: 16, label: "Bancroft Way", severity: "Unspecified Injury", mode: "Pedestrian", involved: "1 Pedestrian", ref: "VRU", note: "Winter dusk pedestrian injury incident." },
+      { id: "BPD-2021-0713", date: "2021-07-13", time: "10:40 PM", year: 2021, month: 7, dow: "Tue", hour: 22, label: "Bancroft Way", severity: "No Injury", mode: "Motor Vehicle", involved: "1 Car, 1 Other", ref: "", note: "Late-evening non-injury collision." },
+      { id: "BPD-2019-0920", date: "2019-09-20", time: "6:45 PM", year: 2019, month: 9, dow: "Fri", hour: 18, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Truck, 2 Parked Vehicle", ref: "", note: "Truck struck two parked vehicles." },
+      { id: "BPD-2018-0725", date: "2018-07-25", time: "10:00 AM", year: 2018, month: 7, dow: "Wed", hour: 10, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Parked vehicle property-damage report." },
+      { id: "BPD-2018-0528", date: "2018-05-28", time: "4:30 PM", year: 2018, month: 5, dow: "Mon", hour: 16, label: "Bancroft Way", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "", note: "Memorial Day afternoon parked-vehicle collision." },
+      { id: "BPD-2019-0308", date: "2019-03-08", time: "8:45 AM", year: 2019, month: 3, dow: "Fri", hour: 8, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Morning commute 2-car collision (filed under 'Bancroft Wy')." },
+      { id: "BPD-2018-0214", date: "2018-02-14", time: "3:50 PM", year: 2018, month: 2, dow: "Wed", hour: 15, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Afternoon 2-car injury crash." },
+      { id: "BPD-2017-1127", date: "2017-11-27", time: "10:01 AM", year: 2017, month: 11, dow: "Mon", hour: 10, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Only formal report in 2017 (around RRFB installation window)." },
+      { id: "BPD-2015-1021", date: "2015-10-21", time: "8:07 PM", year: 2015, month: 10, dow: "Wed", hour: 20, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Car, 1 Parked Vehicle", ref: "", note: "Evening parked-vehicle collision." },
+      { id: "BPD-2015-1003", date: "2015-10-03", time: "11:09 AM", year: 2015, month: 10, dow: "Sat", hour: 11, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "VRU", note: "Saturday morning bicycle-car injury crash." },
+      { id: "BPD-2015-0927", date: "2015-09-27", time: "6:30 PM", year: 2015, month: 9, dow: "Sun", hour: 18, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Evening 2-car injury crash." },
+      { id: "BPD-2015-0414", date: "2015-04-14", time: "1:36 PM", year: 2015, month: 4, dow: "Tue", hour: 13, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Occurred 1 week after Apr 7, 2015 Council safety report." },
+      { id: "BPD-2015-0314", date: "2015-03-14", time: "4:00 AM", year: 2015, month: 3, dow: "Sat", hour: 4, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Truck, 1 Parked Vehicle", ref: "", note: "Early-morning truck-parked vehicle collision." },
+      { id: "BPD-2014-0626", date: "2014-06-26", time: "9:36 AM", year: 2014, month: 6, dow: "Thu", hour: 9, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "SWITRS Match", note: "SWITRS Case #6541968: Car at fault, 2 parties, Minor Injury, Primary Cause: Unsafe Speed (VC 22350)." },
+      { id: "BPD-2014-0502", date: "2014-05-02", time: "9:01 AM", year: 2014, month: 5, dow: "Fri", hour: 9, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "4 days before May 6, 2014 City Council traffic-calming referral." },
+      { id: "BPD-2014-0404", date: "2014-04-04", time: "12:23 PM", year: 2014, month: 4, dow: "Fri", hour: 12, label: "Bancroft Wy", severity: "Fatal", mode: "Pedestrian", involved: "1 Truck, 1 Pedestrian", ref: "Fatal · News", note: "Joseph Luft (98, SF State professor & Johari Window co-inventor, senior facility resident) struck crossing Sacramento St eastbound in crosswalk by legally blind driver northbound on Sacramento (expired license since 2000; open food in car). Thrown 40 ft; died that evening. Triggered 25 mph reduction & RRFB funding." },
+      { id: "BPD-2013-1222", date: "2013-12-22", time: "11:11 PM", year: 2013, month: 12, dow: "Sun", hour: 23, label: "Bancroft Wy", severity: "No Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Late-night 2-car collision." },
+      { id: "BPD-2013-1030", date: "2013-10-30", time: "6:10 PM", year: 2013, month: 10, dow: "Wed", hour: 18, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car, 1 Parked Vehicle", ref: "VRU", note: "Dusk multi-party bicycle collision involving moving & parked cars." },
+      { id: "BPD-2013-0905", date: "2013-09-05", time: "11:30 AM", year: 2013, month: 9, dow: "Thu", hour: 11, label: "Bancroft Wy", severity: "No Injury", mode: "Parked Vehicle", involved: "1 Parked Vehicle", ref: "", note: "Property-damage report involving parked vehicle." },
+      { id: "BPD-2013-0508", date: "2013-05-08", time: "5:42 PM", year: 2013, month: 5, dow: "Wed", hour: 17, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Car", ref: "VRU", note: "PM commute bicycle-car injury collision." },
+      { id: "BPD-2013-0129", date: "2013-01-29", time: "5:29 AM", year: 2013, month: 1, dow: "Tue", hour: 5, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Motor Vehicle", involved: "2 Car", ref: "", note: "Pre-dawn 2-car injury crash." },
+      { id: "BPD-2012-0928", date: "2012-09-28", time: "1:45 PM", year: 2012, month: 9, dow: "Fri", hour: 13, label: "Bancroft Wy", severity: "No Injury", mode: "Bicycle", involved: "1 Bicycle, 1 Solo", ref: "VRU", note: "Solo bicycle crash; no injury reported." },
+      { id: "BPD-2012-0917", date: "2012-09-17", time: "5:58 PM", year: 2012, month: 9, dow: "Mon", hour: 17, label: "Bancroft Wy", severity: "Unspecified Injury", mode: "Pedestrian", involved: "1 Car, 1 Pedestrian", ref: "VRU", note: "Evening commute pedestrian injury crash." },
+    ];
+
+    // 12 live/recent BerkeleyCrime CAD dispatch records (Dec 2025 – Dec 19, 2026)
+    const CAD_RECORDS = [
+      { id: "2026-00056232 (BPD)", date: "2026-12-19", time: "10:24 AM", callType: "1183 — Unknown Injury Accident", isCollision: true, isPending2026: true, ref: "TODAY · Pending", note: "Level 1, In Progress, Source: Telephone. Happened the morning of this analysis; not yet reviewed in BPD dashboard." },
+      { id: "2026-00054841 (BPD) / 2026-00017507 (BFD)", date: "2026-12-10", time: "1:44 PM", callType: "1181 — Injury Accident (EMS & Rescue)", isCollision: true, isPending2026: true, ref: "Pending Review", note: "Level 1, 911 Call. Engine 6 & Medic 5 dispatched (Medic 5 arrived first in 5m51s). Cleared 2:13 PM. (Companion unnumbered duplicate log excluded from count.)" },
+      { id: "2026-00044024 (BPD)", date: "2026-10-03", time: "12:19 PM", callType: "1182 — Non-Injury Accident", isCollision: true, isPending2026: true, ref: "Pending Review", note: "Level 3, Telephone. Two days after formal dashboard cutoff (Oct 1, 2026)." },
+      { id: "2026-00036381 (BPD)", date: "2026-08-19", time: "4:58 PM", callType: "20002 — Hit & Run Non-Injury", isCollision: true, isPending2026: true, ref: "CAD-Only", note: "Level 2, 911 Call, Just Prior. Disposition: MDT Narrative Only (no formal Transparency Hub report)." },
+      { id: "2026-00036069 (BPD)", date: "2026-08-18", time: "1:35 AM", callType: "23109 — Speeding Vehicle", isCollision: false, isPending2026: false, ref: "Hazard Call", note: "Level 2, Telephone, MDT Narrative Only. Late-night speeding complaint." },
+      { id: "2026-00035639 (BPD)", date: "2026-08-14", time: "11:56 PM", callType: "20002 — Hit & Run (DUI Arrest)", isCollision: true, isPending2026: false, ref: "In BPD Set", note: "Already counted in BPD formal set (BPD-2026-0814). Arrest: Bernard Clark (65) — VC 23152(a), VC 20002(a), PC 1203.2, HS 11350(a)." },
+      { id: "2026-00010829 (BFD) / 2026-00034474 (BPD)", date: "2026-08-07", time: "2:48 PM", callType: "1181 — Injury Accident (Cancelled)", isCollision: true, isPending2026: true, ref: "CAD-Only", note: "Level 1, 911 Call, EMS & Rescue. Engine 6 & Medic 5 cancelled enroute; no formal Transparency Hub report." },
+      { id: "2026-00030192 (BPD) / 2026-00009595 (BFD)", date: "2026-07-11", time: "5:17 PM", callType: "1181 — Injury Accident", isCollision: true, isPending2026: false, ref: "In BPD Set", note: "Already counted in BPD formal set (BPD-2026-0711). VC 21802(a) failure to yield; 1 possible injury." },
+      { id: "2026-00022895 (BPD)", date: "2026-05-23", time: "1:09 PM", callType: "23103 — Reckless Driver", isCollision: false, isPending2026: false, ref: "Hazard Call", note: "Level 2, Telephone, MDT Narrative Only." },
+      { id: "2026-00017898 (BPD)", date: "2026-04-21", time: "6:20 PM", callType: "20002 — Hit & Run Non-Injury", isCollision: true, isPending2026: true, ref: "CAD-Only", note: "Level 3, Telephone, Cold Report, MDT Narrative Only." },
+      { id: "2025-00056941 (BPD)", date: "2025-12-13", time: "2:53 PM", callType: "TRFHAZ — Traffic Hazard", isCollision: false, isPending2026: false, ref: "Hazard Call", note: "Level 3, Officer Initiated — two days after Dec 11 Serious Injury crash." },
+    ];
+
+    const PCF_DATA = {
+      all: [
+        { label: "Unsafe Turning / Moving (VC 22107)", count: 11 },
+        { label: "Fail to Yield — Through Hwy (VC 21802a)", count: 8 },
+        { label: "Unsafe Speed (VC 22350)", count: 7 },
+        { label: "DUI — Alcohol (VC 23152a)", count: 4 },
+        { label: "Fail to Yield to Ped (VC 21950a)", count: 3 },
+        { label: "Stop Sign Violation (VC 22450a)", count: 3 },
+        { label: "Unsafe Lane Change (VC 21658a)", count: 1 },
+        { label: "Unsafe Passing Left (VC 21750)", count: 1 },
+        { label: "Unsafe Backing/Start (VC 22106)", count: 1 },
+        { label: "Fail to Yield — Unctrl (VC 21800a)", count: 1 },
+        { label: "Unknown / Not Stated", count: 1 },
+      ],
+      way: [
+        { label: "Fail to Yield — Through Hwy (VC 21802a)", count: 7 },
+        { label: "Unsafe Turning / Moving (VC 22107)", count: 5 },
+        { label: "Fail to Yield to Ped (VC 21950a)", count: 2 },
+        { label: "Stop Sign Violation (VC 22450a)", count: 2 },
+        { label: "Unsafe Speed (VC 22350)", count: 2 },
+        { label: "DUI — Alcohol (VC 23152a)", count: 2 },
+        { label: "Unsafe Lane Change (VC 21658a)", count: 1 },
+        { label: "Unsafe Passing Left (VC 21750)", count: 1 },
+        { label: "Unsafe Backing/Start (VC 22106)", count: 1 },
+      ],
+      wy: [
+        { label: "Unsafe Turning / Moving (VC 22107)", count: 6 },
+        { label: "Unsafe Speed (VC 22350)", count: 5 },
+        { label: "DUI — Alcohol (VC 23152a)", count: 2 },
+        { label: "Fail to Yield — Through Hwy (VC 21802a)", count: 1 },
+        { label: "Stop Sign Violation (VC 22450a)", count: 1 },
+        { label: "Fail to Yield to Ped (VC 21950a)", count: 1 },
+        { label: "Fail to Yield — Unctrl (VC 21800a)", count: 1 },
+        { label: "Unknown / Not Stated", count: 1 },
+      ],
+    };
+
+    const CORRIDOR_DATA = [
+      { name: "Ashby Ave", way: 130, wy: 0 },
+      { name: "University Ave", way: 84, wy: 0 },
+      { name: "Alcatraz Ave", way: 75, wy: 0 },
+      { name: "Dwight Way*", way: 37, wy: 29, split: true },
+      { name: "Cedar St", way: 41, wy: 0 },
+      { name: "Bancroft Way*", way: 23, wy: 18, split: true, target: true },
+      { name: "Allston Way*", way: 14, wy: 18, split: true },
+      { name: "Russell St", way: 25, wy: 0 },
+      { name: "Blake St", way: 24, wy: 0 },
+      { name: "Oregon St", way: 22, wy: 0 },
+      { name: "Carleton St", way: 21, wy: 0 },
+      { name: "Delaware St", way: 21, wy: 0 },
+      { name: "Channing Way*", way: 12, wy: 9, split: true },
+      { name: "Ward St", way: 20, wy: 0 },
+      { name: "Harmon St", way: 19, wy: 0 },
+    ];
+
+    const CITYWIDE_YEARLY = [
+      { y: 2011, n: 1214 }, { y: 2012, n: 1204 }, { y: 2013, n: 1168 }, { y: 2014, n: 1225 },
+      { y: 2015, n: 1290 }, { y: 2016, n: 1395 }, { y: 2017, n: 1425 }, { y: 2018, n: 1273 },
+      { y: 2019, n: 918 },  { y: 2020, n: 588 },  { y: 2021, n: 787 },  { y: 2022, n: 893 },
+      { y: 2023, n: 871 },  { y: 2024, n: 876 },  { y: 2025, n: 785 },  { y: 2026, n: 622, partial: true },
+    ];
+
+    const TOP_2026 = [
+      { name: "Ashby / San Pablo", n: 10 },
+      { name: "University / W. Frontage", n: 9 },
+      { name: "Ashby / Sacramento", n: 8, sac: true },
+      { name: "7th / Ashby", n: 7 },
+      { name: "Adeline / Oregon", n: 6 },
+      { name: "McGee / University", n: 6 },
+      { name: "San Pablo / University", n: 6 },
+      { name: "6th / Channing", n: 5 },
+      { name: "6th / University", n: 5 },
+      { name: "Ashby / Shattuck", n: 5 },
+      { name: "Curtis / University", n: 5 },
+      { name: "Bancroft / Sacramento", n: 4, target: true, note: "tied #12 (+6 CAD pending)" },
+    ];
+
+    const CONFLICTS = {
+      yield: {
+        title: "VC 21802(a) / Stop-Sign Entry & T-Bone",
+        badge: "8 formal crashes · #1 since 2018 (30.4%)",
+        desc: "Sacramento St carries 17,000+ vehicles/day across 4 lanes divided by a raised median. Bancroft Way is stop-controlled. Drivers attempting to cross or turn across fast-moving arterial lanes misjudge gaps or roll the stop sign, causing broadside/rear-quarter impacts — spinning vehicles across lanes and onto the median.",
+        examples: [
+          "Jul 11, 2026 (5:17 PM) — VC 21802(a) failure to yield, 2 cars, possible injury (BFD Engine 1)",
+          "Mar 13, 2024 (12:08 PM) — Eyewitness: driver blew stop sign, hit minivan, spun across 2 lanes onto median (minor injury)",
+          "Dec 11, 2025 (5:40 PM) — Serious injury 2-car collision at dusk"
+        ]
+      },
+      ped_turn: {
+        title: "VC 21950(a) Turning Driver vs. Crosswalk Pedestrian",
+        badge: "5 ped crashes · 100% injury rate",
+        desc: "Drivers on Bancroft Way waiting for a gap to turn south onto Sacramento focus intently on oncoming arterial vehicles, accelerating straight into pedestrians already in the marked crosswalk. Even with RRFB warning beacons, turning drivers regularly fail to scan for slower walkers, seniors, and strollers.",
+        examples: [
+          "Oct 4, 2022 (3:26 PM) — Driver on Bancroft turning south onto Sacramento struck 35yo nanny & 2yo toddler in stroller in crosswalk",
+          "Apr 29, 2023 (1:17 PM) — Saturday midday pedestrian struck (minor injury)"
+        ]
+      },
+      ped_fatal: {
+        title: "High-Speed Arterial Crossing vs. Vulnerable User",
+        badge: "1 Fatal (2014) · 7 Bike crashes (71% inj)",
+        desc: "Four wide travel lanes encourage speeds above the posted 25 mph limit. Northbound/southbound through-drivers may fail to see pedestrians or cyclists crossing past the median refuge — the exact multi-lane threat behind the fatal April 2014 strike and June 2014 unsafe-speed bicycle crash.",
+        examples: [
+          "Apr 4, 2014 (12:23 PM) — Joseph Luft (98) killed crossing Sacramento eastbound by northbound legally blind driver (thrown 40 ft)",
+          "Jun 26, 2014 (9:36 AM) — SWITRS #6541968: car at fault (unsafe speed) hit bicyclist"
+        ]
+      },
+      dui_park: {
+        title: "Late-Night DUI / Unsafe Speed vs. Parked Vehicles",
+        badge: "11 parked-car crashes · 4 DUI PCFs",
+        desc: "Between 10 PM and 6 AM, Sacramento's wide straightaway enables high-speed drift and impaired driving crashes into curbside parked vehicles and fixed objects — often accompanied by hit-and-run departures.",
+        examples: [
+          "Aug 14, 2026 (11:50 PM) — DUI alcohol hit & run into parked car; arrest made (VC 23152a / 20002a)",
+          "Mar 31, 2024 (3:12 AM) — Single car struck 2 parked vehicles"
+        ]
+      }
+    };
+
+    // ======= STATE =======
+    const state = {
+      period: "all",
+      mode: "all",
+      severity: "all",
+      includeCad: true,
+      stackBy: "mode",
+      pcfSet: "all",
+      conflict: "yield",
+      tab: "overview",
+      logSearch: "",
+      logSource: "all",
+      selectedLogId: null,
+    };
+
+    const tooltip = document.getElementById("tooltip");
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = "1";
+      const pad = 12;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      const r = tooltip.getBoundingClientRect();
+      if (x + r.width > window.innerWidth - 8) x = evt.clientX - r.width - pad;
+      if (y + r.height > window.innerHeight - 8) y = evt.clientY - r.height - pad;
+      tooltip.style.left = Math.max(8, x) + "px";
+      tooltip.style.top = Math.max(8, y) + "px";
+    }
+    function hideTip() { tooltip.style.opacity = "0"; }
+
+    function filteredBpd() {
+      return BPD_RECORDS.filter(r => {
+        if (state.period === "pre" && r.year > 2016) return false;
+        if (state.period === "post" && r.year < 2017) return false;
+        if (state.period === "recent" && r.year < 2021) return false;
+        if (state.mode !== "all" && r.mode !== state.mode) return false;
+        if (state.severity === "injury" && r.severity === "No Injury") return false;
+        if (state.severity === "none" && r.severity !== "No Injury") return false;
+        return true;
+      });
+    }
+
+    // ======= RENDER KPIs =======
+    function renderKPIs(rows) {
+      const total = rows.length;
+      const inj = rows.filter(r => r.severity !== "No Injury").length;
+      const injPct = total ? ((100 * inj) / total).toFixed(1) : "0.0";
+      const vru = rows.filter(r => r.mode === "Pedestrian" || r.mode === "Bicycle").length;
+      const vruPct = total ? ((100 * vru) / total).toFixed(1) : "0.0";
+      const ped = rows.filter(r => r.mode === "Pedestrian").length;
+      const bike = rows.filter(r => r.mode === "Bicycle").length;
+      const fatSer = rows.filter(r => r.severity === "Fatal" || r.severity === "Serious Injury").length;
+      const cadPending = state.includeCad ? 6 : 0;
+
+      const cards = [
+        { label: "Formal Collisions", value: total, sub: state.period === "all" && state.mode === "all" && state.severity === "all" ? "+1 in 2011 · " + (cadPending ? "+6 CAD 2026" : "CAD hidden") : "Filtered subset", accent: "var(--chart-1)" },
+        { label: "Injury Rate", value: injPct + "%", sub: `${inj} of ${total} · City: 48% · CA: 40%`, accent: injPct >= 50 ? "var(--error)" : "var(--warning)" },
+        { label: "Ped / Bike Share", value: vruPct + "%", sub: `${ped} Ped · ${bike} Bike · City: 16%`, accent: "var(--chart-4)" },
+        { label: "Fatal / Serious", value: fatSer, sub: total ? "1 Fatal (2014) · 1 Serious (2025)" : "—", accent: "var(--error)" },
+        { label: "2026 Activity", value: state.includeCad ? "10" : "4", sub: state.includeCad ? "4 formal + 6 CAD/pending" : "Tied #12 citywide (formal)", accent: "var(--warning)" },
+      ];
+
+      document.getElementById("kpi-strip").innerHTML = cards.map(c => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-3.5 space-y-1 min-w-0">
+          <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.accent}"></span>
+            <span class="truncate">${c.label}</span>
+          </div>
+          <div class="text-xl sm:text-2xl font-bold tabular-nums text-[var(--foreground)]">${c.value}</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${c.sub}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("filter-count").textContent =
+        `Showing ${total} of ${BPD_RECORDS.length} formal records` + (state.includeCad ? " (+6 pending CAD in 2026)" : "");
+    }
+
+    // ======= ANNUAL STACKED BAR CHART =======
+    function renderAnnual(rows) {
+      const years = [];
+      for (let y = 2012; y <= 2026; y++) years.push(y);
+
+      const modeCats = [
+        { key: "Pedestrian", color: "var(--error)", label: "Pedestrian" },
+        { key: "Bicycle", color: "var(--chart-4)", label: "Bicycle" },
+        { key: "Motor Vehicle", color: "var(--chart-1)", label: "Motor Vehicle" },
+        { key: "Parked Vehicle", color: "var(--chart-3)", label: "Parked Vehicle" },
+      ];
+      const sevCats = [
+        { key: "Fatal", color: "var(--error)", label: "Fatal" },
+        { key: "Serious Injury", color: "var(--chart-5)", label: "Serious Injury" },
+        { key: "Minor Injury", color: "var(--warning)", label: "Minor Injury" },
+        { key: "Possible Injury", color: "var(--chart-2)", label: "Possible Injury" },
+        { key: "Unspecified Injury", color: "var(--chart-4)", label: "Unspecified Injury" },
+        { key: "No Injury", color: "var(--chart-3)", label: "No Injury" },
+      ];
+      const cats = state.stackBy === "mode" ? modeCats : sevCats;
+      const field = state.stackBy === "mode" ? "mode" : "severity";
+
+      const counts = years.map(y => {
+        const sub = rows.filter(r => r.year === y);
+        const obj = { y, total: sub.length, cad: (y === 2026 && state.includeCad && state.mode === "all" && state.severity === "all") ? 6 : 0 };
+        cats.forEach(c => obj[c.key] = sub.filter(r => r[field] === c.key).length);
+        return obj;
+      });
+
+      const maxVal = Math.max(10, ...counts.map(d => d.total + d.cad));
+      const W = 700, H = 265, pl = 34, pr = 16, pt = 28, pb = 38;
+      const cw = W - pl - pr, ch = H - pt - pb;
+      const bw = cw / years.length;
+
+      let grid = "";
+      for (let v = 0; v <= maxVal; v += 2) {
+        const yy = pt + ch - (v / maxVal) * ch;
+        grid += `<line x1="${pl}" y1="${yy}" x2="${W - pr}" y2="${yy}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${v === 0 ? '' : '3 3'}" />`;
+        grid += `<text x="${pl - 6}" y="${yy + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${v}</text>`;
+      }
+
+      // RRFB annotation line between 2016 & 2017
+      const rrfbX = pl + (2016.5 - 2012) * bw + bw / 2;
+      const annot = `
+        <line x1="${rrfbX}" y1="${pt - 4}" x2="${rrfbX}" y2="${pt + ch}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 3" />
+        <text x="${rrfbX + 4}" y="${pt - 8}" font-size="12" fill="var(--warning)" font-weight="600">RRFB (~2016–17)</text>
+      `;
+
+      let bars = "";
+      counts.forEach((d, i) => {
+        const x = pl + i * bw + bw * 0.16;
+        const w = bw * 0.68;
+        let yCursor = pt + ch;
+        cats.forEach(c => {
+          const val = d[c.key];
+          if (!val) return;
+          const bh = (val / maxVal) * ch;
+          yCursor -= bh;
+          bars += `<rect x="${x}" y="${yCursor}" width="${w}" height="${Math.max(1, bh - 0.5)}" rx="2" fill="${c.color}" class="annual-bar" data-year="${d.y}" style="cursor:pointer" />`;
+        });
+        if (d.cad > 0) {
+          const bh = (d.cad / maxVal) * ch;
+          yCursor -= bh;
+          bars += `<rect x="${x}" y="${yCursor}" width="${w}" height="${bh}" rx="2" fill="var(--warning)" fill-opacity="0.22" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="4 2" class="annual-bar" data-year="2026" style="cursor:pointer" />`;
+        }
+        const sum = d.total + d.cad;
+        if (sum > 0) {
+          bars += `<text x="${x + w / 2}" y="${yCursor - 5}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${sum}</text>`;
+        }
+        const lbl = d.y === 2026 ? "'26*" : "'" + String(d.y).slice(2);
+        bars += `<text x="${x + w / 2}" y="${pt + ch + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${lbl}</text>`;
+      });
+
+      const el = document.getElementById("chart-annual");
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-auto">${grid}${annot}${bars}</svg>`;
+
+      el.querySelectorAll(".annual-bar").forEach(rect => {
+        rect.addEventListener("mousemove", evt => {
+          const yr = Number(rect.dataset.year);
+          const d = counts.find(c => c.y === yr);
+          const lines = cats.filter(c => d[c.key] > 0).map(c => `<div class="flex justify-between gap-3"><span style="color:${c.color}">●</span><span class="flex-1">${c.label}</span><span class="font-semibold tabular-nums">${d[c.key]}</span></div>`).join("");
+          const cadLine = d.cad ? `<div class="flex justify-between gap-3 mt-1 pt-1 border-t border-[var(--border)]"><span class="text-[var(--warning)]">◌</span><span class="flex-1">Pending / CAD-only</span><span class="font-semibold tabular-nums">+${d.cad}</span></div>` : "";
+          showTip(evt, `<div class="font-semibold mb-1">${yr}${yr === 2026 ? " (thru Dec 19)" : ""} · ${d.total + d.cad} total</div>${lines || '<div class="text-[var(--muted-foreground)]">0 formal crashes</div>'}${cadLine}`);
+        });
+        rect.addEventListener("mouseleave", hideTip);
+      });
+
+      document.getElementById("legend-annual").innerHTML =
+        cats.map(c => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${c.color}"></span>${c.label}</span>`).join("") +
+        (state.includeCad && state.mode === "all" && state.severity === "all" ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-dashed border-[var(--warning)] bg-[var(--warning)]/20"></span>2026 Pending/CAD</span>` : "");
+    }
+
+    // ======= MODE INJURY RATE =======
+    function renderModeInjury() {
+      const data = [
+        { mode: "Pedestrian", inj: 5, tot: 5, color: "var(--error)" },
+        { mode: "Bicycle", inj: 5, tot: 7, color: "var(--chart-4)" },
+        { mode: "Motor Vehicle", inj: 12, tot: 18, color: "var(--chart-1)" },
+        { mode: "Parked Vehicle", inj: 0, tot: 11, color: "var(--chart-3)" },
+      ];
+      document.getElementById("chart-mode-injury").innerHTML = data.map(d => {
+        const pct = Math.round((100 * d.inj) / d.tot);
+        return `
+          <div class="space-y-1 mb-3">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-[var(--foreground)]">${d.mode}</span>
+              <span class="tabular-nums text-[var(--muted-foreground)]">${d.inj}/${d.tot} (<strong class="text-[var(--foreground)]">${pct}%</strong>)</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden relative">
+              <div class="h-full rounded-full" style="width:${pct}%; background:${d.color}"></div>
+              <div class="absolute top-0 bottom-0 border-l border-dashed border-[var(--foreground)]/50" style="left:48%" title="Berkeley citywide 48%"></div>
+            </div>
+          </div>
+        `;
+      }).join("") + `<div class="text-xs text-[var(--muted-foreground)]">Dashed marker = Berkeley citywide injury rate (48%).</div>`;
+    }
+
+    // ======= PCF CHART =======
+    function renderPCF() {
+      const data = PCF_DATA[state.pcfSet];
+      const maxC = Math.max(...data.map(d => d.count));
+      document.getElementById("chart-pcf").innerHTML = data.map((d, i) => {
+        const pct = (100 * d.count) / maxC;
+        const sum = data.reduce((a, b) => a + b.count, 0);
+        const share = ((100 * d.count) / sum).toFixed(1);
+        const col = i === 0 ? "var(--chart-1)" : (d.label.includes("21802") ? "var(--error)" : (d.label.includes("21950") ? "var(--warning)" : "var(--chart-2)"));
+        return `
+          <div class="space-y-1 mb-2.5">
+            <div class="flex justify-between gap-2 text-xs">
+              <span class="text-[var(--foreground)] truncate">${d.label}</span>
+              <span class="tabular-nums shrink-0 text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">${d.count}</strong> (${share}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded bg-[var(--background)] overflow-hidden">
+              <div class="h-full rounded" style="width:${pct}%; background:${col}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ======= AT-FAULT DONUT =======
+    function renderFault() {
+      const items = [
+        { label: "Motor Vehicle Driver", count: 37, pct: 90.2, color: "var(--error)" },
+        { label: "Bicyclist", count: 3, pct: 7.3, color: "var(--chart-4)" },
+        { label: "Other", count: 1, pct: 2.4, color: "var(--chart-3)" },
+        { label: "Pedestrian", count: 0, pct: 0.0, color: "var(--success)" },
+      ];
+      const r = 56, cx = 72, cy = 72, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segs = items.filter(i => i.count > 0).map(i => {
+        const len = (i.count / 41) * circ;
+        const s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${i.color}" stroke-width="20" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += len;
+        return s;
+      }).join("");
+
+      document.getElementById("chart-fault").innerHTML = `
+        <svg viewBox="0 0 144 144" class="w-36 h-36 shrink-0">
+          ${segs}
+          <text x="72" y="69" text-anchor="middle" font-size="22" font-weight="700" fill="var(--foreground)">90.2%</text>
+          <text x="72" y="86" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Driver Fault</text>
+        </svg>
+        <div class="space-y-2 text-xs flex-1 w-full">
+          ${items.map(i => `
+            <div class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${i.color}"></span>${i.label}</span>
+              <span class="tabular-nums font-semibold">${i.count} <span class="font-normal text-[var(--muted-foreground)]">(${i.pct.toFixed(1)}%)</span></span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // ======= SCHEMATIC CONFLICT MAP =======
+    function renderConflict() {
+      const c = state.conflict;
+      const d = CONFLICTS[c];
+      let overlay = "";
+      if (c === "yield") {
+        overlay = `
+          <path d="M 380 124 L 222 124" stroke="var(--error)" stroke-width="3.5" fill="none" marker-end="url(#arrRed)" stroke-dasharray="6 4"/>
+          <path d="M 248 250 L 248 118" stroke="var(--chart-1)" stroke-width="4" fill="none" marker-end="url(#arrBlue)"/>
+          <circle cx="248" cy="124" r="10" fill="var(--error)" fill-opacity="0.35" stroke="var(--error)" stroke-width="2"/>
+          <text x="262" y="106" font-size="12" font-weight="700" fill="var(--error)">Impact</text>
+          <text x="305" y="114" font-size="12" fill="var(--error)">WB Stop Roll</text>
+          <text x="262" y="210" font-size="12" fill="var(--chart-1)">NB Through</text>
+        `;
+      } else if (c === "ped_turn") {
+        overlay = `
+          <path d="M 360 122 Q 252 122 210 218" stroke="var(--error)" stroke-width="3.5" fill="none" marker-end="url(#arrRed)"/>
+          <path d="M 285 104 L 155 104" stroke="var(--warning)" stroke-width="3" fill="none" stroke-dasharray="5 3" marker-end="url(#arrWarn)"/>
+          <circle cx="222" cy="104" r="10" fill="var(--error)" fill-opacity="0.35" stroke="var(--error)" stroke-width="2"/>
+          <text x="148" y="92" font-size="12" font-weight="600" fill="var(--warning)">Pedestrian / Stroller (WB)</text>
+          <text x="280" y="140" font-size="12" fill="var(--error)">Turning Driver</text>
+        `;
+      } else if (c === "ped_fatal") {
+        overlay = `
+          <path d="M 140 162 L 300 162" stroke="var(--warning)" stroke-width="3" fill="none" stroke-dasharray="5 3" marker-end="url(#arrWarn)"/>
+          <path d="M 248 255 L 248 70" stroke="var(--error)" stroke-width="4" fill="none" marker-end="url(#arrRed)"/>
+          <circle cx="248" cy="162" r="11" fill="var(--error)" fill-opacity="0.4" stroke="var(--error)" stroke-width="2"/>
+          <text x="264" y="176" font-size="12" font-weight="700" fill="var(--error)">40 ft Throw</text>
+          <text x="90" y="152" font-size="12" fill="var(--warning)">EB Crosswalk</text>
+          <text x="260" y="232" font-size="12" fill="var(--error)">NB Arterial</text>
+        `;
+      } else {
+        overlay = `
+          <rect x="172" y="200" width="14" height="32" rx="3" fill="var(--muted-foreground)" stroke="var(--foreground)" stroke-width="1"/>
+          <rect x="172" y="42" width="14" height="32" rx="3" fill="var(--muted-foreground)" stroke="var(--foreground)" stroke-width="1"/>
+          <path d="M 192 22 L 192 178 Q 192 204 180 212" stroke="var(--error)" stroke-width="3.5" fill="none" marker-end="url(#arrRed)"/>
+          <circle cx="179" cy="212" r="10" fill="var(--error)" fill-opacity="0.35" stroke="var(--error)" stroke-width="2"/>
+          <text x="66" y="220" font-size="12" font-weight="600" fill="var(--foreground)">Parked Cars</text>
+          <text x="98" y="88" font-size="12" fill="var(--error)">SB Drift / DUI</text>
+        `;
+      }
+
+      document.getElementById("conflict-svg-wrap").innerHTML = `
+        <svg viewBox="0 0 440 270" class="w-full min-w-[340px] h-auto rounded-lg border border-[var(--border)] bg-[var(--background)]">
+          <defs>
+            <marker id="arrRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--error)"/></marker>
+            <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--chart-1)"/></marker>
+            <marker id="arrWarn" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="var(--warning)"/></marker>
+          </defs>
+          <!-- Roads -->
+          <rect x="165" y="0" width="110" height="270" fill="var(--muted-foreground)" fill-opacity="0.16"/>
+          <rect x="0" y="100" width="440" height="70" fill="var(--muted-foreground)" fill-opacity="0.16"/>
+          <!-- Raised median on Sacramento -->
+          <rect x="215" y="0" width="10" height="86" rx="3" fill="var(--success)" fill-opacity="0.35" stroke="var(--success)" stroke-width="1"/>
+          <rect x="215" y="184" width="10" height="86" rx="3" fill="var(--success)" fill-opacity="0.35" stroke="var(--success)" stroke-width="1"/>
+          <!-- Lane dashes Sacramento -->
+          <line x1="192" y1="0" x2="192" y2="90" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <line x1="248" y1="0" x2="248" y2="90" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <line x1="192" y1="180" x2="192" y2="270" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <line x1="248" y1="180" x2="248" y2="270" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6 6"/>
+          <!-- Bancroft centerline -->
+          <line x1="0" y1="135" x2="155" y2="135" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <line x1="285" y1="135" x2="440" y2="135" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <!-- Crosswalks -->
+          <line x1="168" y1="96" x2="272" y2="96" stroke="var(--foreground)" stroke-width="4" stroke-dasharray="6 5" opacity="0.55"/>
+          <line x1="168" y1="174" x2="272" y2="174" stroke="var(--foreground)" stroke-width="4" stroke-dasharray="6 5" opacity="0.55"/>
+          <!-- Stop bars on Bancroft -->
+          <line x1="158" y1="135" x2="158" y2="168" stroke="var(--error)" stroke-width="3"/>
+          <line x1="282" y1="102" x2="282" y2="135" stroke="var(--error)" stroke-width="3"/>
+          <text x="150" y="186" text-anchor="end" font-size="12" fill="var(--error)" font-weight="600">STOP</text>
+          <text x="290" y="92" font-size="12" fill="var(--error)" font-weight="600">STOP</text>
+          <!-- Labels -->
+          <text x="220" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">SACRAMENTO ST (4-lane · 17k ADT)</text>
+          <text x="14" y="122" font-size="12" font-weight="700" fill="var(--foreground)">BANCROFT WAY</text>
+          <text x="14" y="256" font-size="12" fill="var(--muted-foreground)">N ↑  (Not to scale — schematic)</text>
+          ${overlay}
+        </svg>
+      `;
+
+      document.getElementById("conflict-detail").innerHTML = `
+        <div class="inline-block px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--primary)] font-medium">${d.badge}</div>
+        <h3 class="text-sm font-semibold text-[var(--foreground)]">${d.title}</h3>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">${d.desc}</p>
+        <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">Verified Incident Examples:</div>
+          ${d.examples.map(e => `<div class="text-[var(--muted-foreground)]">• ${e}</div>`).join("")}
+        </div>
+      `;
+    }
+
+    // ======= HEATMAP, HOURLY, MONTHLY =======
+    function renderTimeCharts(rows) {
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const blocks = [
+        { label: "12–6 AM", test: h => h < 6 },
+        { label: "6–10 AM", test: h => h >= 6 && h < 10 },
+        { label: "10 AM–2 PM", test: h => h >= 10 && h < 14 },
+        { label: "2–6 PM", test: h => h >= 14 && h < 18 },
+        { label: "6–10 PM", test: h => h >= 18 && h < 22 },
+        { label: "10 PM–12 AM", test: h => h >= 22 },
+      ];
+
+      let maxCell = 1;
+      const mat = days.map(day => blocks.map(b => {
+        const n = rows.filter(r => r.dow === day && b.test(r.hour)).length;
+        if (n > maxCell) maxCell = n;
+        return n;
+      }));
+
+      let html = `<table class="w-full min-w-[540px] border-separate border-spacing-1 text-xs"><thead><tr><th class="w-16"></th>`;
+      blocks.forEach(b => { html += `<th class="py-1 text-[var(--muted-foreground)] font-medium">${b.label}</th>`; });
+      html += `<th class="py-1 text-[var(--muted-foreground)] font-medium w-12">Total</th></tr></thead><tbody>`;
+      days.forEach((day, di) => {
+        const rowSum = mat[di].reduce((a, b) => a + b, 0);
+        html += `<tr><td class="font-medium text-[var(--foreground)] pr-2 text-right">${day}</td>`;
+        mat[di].forEach((val, bi) => {
+          const op = val === 0 ? 0.06 : 0.2 + 0.78 * (val / maxCell);
+          const col = val === 0 ? "var(--muted-foreground)" : "var(--error)";
+          const txtCol = val / maxCell > 0.55 ? "#ffffff" : "var(--foreground)";
+          html += `<td class="heat-cell h-10 rounded text-center font-semibold tabular-nums cursor-pointer" style="background:color-mix(in srgb, ${col} ${Math.round(op * 100)}%, transparent); color:${val ? txtCol : 'var(--muted-foreground)'}" data-day="${day}" data-block="${blocks[bi].label}" data-val="${val}">${val || "·"}</td>`;
+        });
+        html += `<td class="text-center font-semibold tabular-nums text-[var(--foreground)]">${rowSum}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      const hm = document.getElementById("chart-heatmap");
+      hm.innerHTML = html;
+      hm.querySelectorAll(".heat-cell").forEach(td => {
+        td.addEventListener("mousemove", evt => {
+          showTip(evt, `<div class="font-semibold">${td.dataset.day} · ${td.dataset.block}</div><div>${td.dataset.val} formal collision(s)</div>`);
+        });
+        td.addEventListener("mouseleave", hideTip);
+      });
+
+      // Hourly chart
+      const hrs = Array.from({ length: 24 }, (_, h) => ({ h, n: rows.filter(r => r.hour === h).length }));
+      const maxH = Math.max(5, ...hrs.map(x => x.n));
+      const W = 520, H = 200, pl = 28, pr = 10, pt = 18, pb = 30, cw = W - pl - pr, ch = H - pt - pb, bw = cw / 24;
+      let hBars = "";
+      for (let v = 0; v <= maxH; v += 2) {
+        const yy = pt + ch - (v / maxH) * ch;
+        hBars += `<line x1="${pl}" y1="${yy}" x2="${W - pr}" y2="${yy}" stroke="var(--border)" stroke-dasharray="${v === 0 ? '' : '3 3'}" />`;
+        hBars += `<text x="${pl - 5}" y="${yy + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${v}</text>`;
+      }
+      hrs.forEach(d => {
+        const x = pl + d.h * bw + 2, w = bw - 4, bh = (d.n / maxH) * ch, y = pt + ch - bh;
+        const fill = (d.h >= 10 && d.h < 14) ? "var(--error)" : (d.h === 17 ? "var(--warning)" : "var(--chart-1)");
+        hBars += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, bh)}" rx="2" fill="${fill}" class="hr-bar" data-h="${d.h}" data-n="${d.n}" style="cursor:pointer"/>`;
+        if (d.h % 3 === 0) {
+          const lbl = d.h === 0 ? "12a" : d.h === 12 ? "12p" : d.h > 12 ? `${d.h - 12}p` : `${d.h}a`;
+          hBars += `<text x="${x + w / 2}" y="${pt + ch + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${lbl}</text>`;
+        }
+      });
+      const hEl = document.getElementById("chart-hourly");
+      hEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[380px] h-auto">${hBars}</svg><div class="flex flex-wrap gap-3 text-xs text-[var(--muted-foreground)] mt-1"><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--error)]"></span>Midday Peak (10a–2p)</span><span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--warning)]"></span>Citywide Peak (5p)</span></div>`;
+      hEl.querySelectorAll(".hr-bar").forEach(b => {
+        b.addEventListener("mousemove", evt => showTip(evt, `<div class="font-semibold">${b.dataset.h}:00–${b.dataset.h}:59 PT</div><div>${b.dataset.n} formal crash(es)</div>`));
+        b.addEventListener("mouseleave", hideTip);
+      });
+
+      // Monthly chart
+      const mos = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const mData = mos.map((m, idx) => ({ m, n: rows.filter(r => r.month === idx + 1).length }));
+      const maxM = Math.max(7, ...mData.map(x => x.n));
+      const mbw = cw / 12;
+      let mBars = "";
+      for (let v = 0; v <= maxM; v += 2) {
+        const yy = pt + ch - (v / maxM) * ch;
+        mBars += `<line x1="${pl}" y1="${yy}" x2="${W - pr}" y2="${yy}" stroke="var(--border)" stroke-dasharray="${v === 0 ? '' : '3 3'}" />`;
+        mBars += `<text x="${pl - 5}" y="${yy + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${v}</text>`;
+      }
+      mData.forEach((d, i) => {
+        const x = pl + i * mbw + 5, w = mbw - 10, bh = (d.n / maxM) * ch, y = pt + ch - bh;
+        const fill = d.n >= 5 ? "var(--chart-5)" : "var(--chart-2)";
+        mBars += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, bh)}" rx="2" fill="${fill}" />`;
+        if (d.n > 0) mBars += `<text x="${x + w / 2}" y="${y - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">${d.n}</text>`;
+        mBars += `<text x="${x + w / 2}" y="${pt + ch + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${d.m}</text>`;
+      });
+      document.getElementById("chart-monthly").innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[380px] h-auto">${mBars}</svg>`;
+    }
+
+    // ======= CORRIDOR & CITYWIDE =======
+    function renderCorridor() {
+      const maxC = 130;
+      document.getElementById("chart-corridor").innerHTML = CORRIDOR_DATA.map((d, i) => {
+        const tot = d.way + d.wy;
+        const w1 = (100 * d.way) / maxC;
+        const w2 = (100 * d.wy) / maxC;
+        const bg = d.target ? "bg-[var(--primary)]/10 border border-[var(--primary)]/40 rounded-md px-2 py-1" : "px-1 py-0.5";
+        return `
+          <div class="flex items-center gap-2 text-xs ${bg} mb-1">
+            <span class="w-5 text-[var(--muted-foreground)] tabular-nums text-right shrink-0">${i + 1}.</span>
+            <span class="w-32 shrink-0 ${d.target ? 'font-bold text-[var(--foreground)]' : 'text-[var(--foreground)]'} truncate">${d.name}</span>
+            <div class="flex-1 flex h-4 rounded bg-[var(--background)] overflow-hidden">
+              <div style="width:${w1}%; background:${d.target ? 'var(--error)' : 'var(--chart-1)'}" title="${d.name}: ${d.way} ('Way'/full)"></div>
+              ${d.wy ? `<div style="width:${w2}%; background:${d.target ? 'var(--warning)' : 'var(--chart-4)'}" title="${d.name}: ${d.wy} ('Wy' split)"></div>` : ""}
+            </div>
+            <span class="w-16 text-right tabular-nums shrink-0"><strong>${tot}</strong>${d.wy ? ` <span class="text-[var(--muted-foreground)]">(${d.way}+${d.wy})</span>` : ""}</span>
+          </div>
+        `;
+      }).join("") + `<div class="flex flex-wrap gap-3 text-xs text-[var(--muted-foreground)] pt-2 mt-1 border-t border-[var(--border)]">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Primary spelling ("Way")</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-4)]"></span>Split spelling ("Wy") — asterisked rows</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--error)]"></span>Bancroft Way (23) + <span class="w-2.5 h-2.5 rounded-sm bg-[var(--warning)]"></span>Wy (18) = 41</span>
+      </div>`;
+
+      // Citywide mini line
+      const W = 340, H = 145, pl = 38, pr = 10, pt = 14, pb = 26, cw = W - pl - pr, ch = H - pt - pb;
+      const pts = CITYWIDE_YEARLY.map((d, i) => [pl + (i / (CITYWIDE_YEARLY.length - 1)) * cw, pt + ch - (d.n / 1500) * ch, d]);
+      const line = pts.filter(p => !p[2].partial).map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const lastTwo = pts.slice(-2);
+      const dash = `M${lastTwo[0][0].toFixed(1)},${lastTwo[0][1].toFixed(1)} L${lastTwo[1][0].toFixed(1)},${lastTwo[1][1].toFixed(1)}`;
+      document.getElementById("chart-citywide").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          <line x1="${pl}" y1="${pt}" x2="${W - pr}" y2="${pt}" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <line x1="${pl}" y1="${pt + ch/2}" x2="${W - pr}" y2="${pt + ch/2}" stroke="var(--border)" stroke-dasharray="3 3"/>
+          <line x1="${pl}" y1="${pt + ch}" x2="${W - pr}" y2="${pt + ch}" stroke="var(--border)"/>
+          <text x="${pl - 4}" y="${pt + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">1.5k</text>
+          <text x="${pl - 4}" y="${pt + ch/2 + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">750</text>
+          <text x="${pl - 4}" y="${pt + ch + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">0</text>
+          <path d="${line}" fill="none" stroke="var(--chart-1)" stroke-width="2.5"/>
+          <path d="${dash}" fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="4 3"/>
+          ${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${p[2].partial ? 'var(--warning)' : 'var(--chart-1)'}"><title>${p[2].y}: ${p[2].n}${p[2].partial ? ' (partial YTD)' : ''}</title></circle>`).join("")}
+          <text x="${pl}" y="${H - 6}" font-size="12" fill="var(--muted-foreground)">'11</text>
+          <text x="${pts[6][0]}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">'17</text>
+          <text x="${pts[9][0]}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">'20</text>
+          <text x="${pts[15][0]}" y="${H - 6}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">'26*</text>
+        </svg>
+      `;
+
+      // Top 2026 grid
+      document.getElementById("chart-2026-top").innerHTML = TOP_2026.map((d, i) => `
+        <div class="rounded-lg border px-3 py-2 flex items-center justify-between gap-2 ${d.target ? 'border-[var(--error)] bg-[var(--error)]/10' : 'border-[var(--border)] bg-[var(--background)]'}">
+          <div class="min-w-0">
+            <div class="font-medium truncate text-[var(--foreground)]">${i + 1}. ${d.name}</div>
+            ${d.note ? `<div class="text-xs text-[var(--error)]">${d.note}</div>` : (d.sac ? `<div class="text-xs text-[var(--muted-foreground)]">Sacramento corridor</div>` : "")}
+          </div>
+          <span class="font-bold tabular-nums text-sm shrink-0">${d.n}</span>
+        </div>
+      `).join("");
+    }
+
+    // ======= INCIDENT LOG =======
+    function sevBadge(s) {
+      if (s.includes("Fatal")) return `<span class="px-1.5 py-0.5 rounded bg-[var(--error)] text-white font-semibold">${s}</span>`;
+      if (s.includes("Serious") || s.includes("1181")) return `<span class="px-1.5 py-0.5 rounded border border-[var(--error)]/50 text-[var(--error)] font-medium">${s}</span>`;
+      if (s.includes("Minor") || s.includes("Possible") || s.includes("Unspecified") || s.includes("1183")) return `<span class="px-1.5 py-0.5 rounded border border-[var(--warning)]/50 text-[var(--warning)] font-medium">${s}</span>`;
+      return `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">${s}</span>`;
+    }
+
+    function renderLog() {
+      const q = state.logSearch.toLowerCase().trim();
+      const bpdRows = filteredBpd().map(r => ({
+        id: r.id, date: r.date, time: r.time, source: "BPD", severity: r.severity,
+        mode: r.mode, summary: r.involved + (r.ref ? ` · ${r.ref}` : ""), note: r.note, label: r.label, kind: "bpd"
+      }));
+      const cadRows = (state.includeCad || state.logSource === "cad") ? CAD_RECORDS.map(c => ({
+        id: c.id, date: c.date, time: c.time, source: "CAD", severity: c.callType,
+        mode: c.isCollision ? "Dispatch" : "Traffic Call", summary: c.ref, note: c.note, label: "BerkeleyCrime", kind: "cad"
+      })) : [];
+
+      let combined = [];
+      if (state.logSource === "bpd") combined = bpdRows;
+      else if (state.logSource === "cad") combined = cadRows;
+      else combined = [...cadRows, ...bpdRows];
+
+      if (q) {
+        combined = combined.filter(r =>
+          (r.date + " " + r.severity + " " + r.mode + " " + r.summary + " " + r.note + " " + r.id).toLowerCase().includes(q)
+        );
+      }
+      combined.sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById("log-tbody");
+      tbody.innerHTML = combined.map(r => `
+        <tr class="hover:bg-[var(--background)] cursor-pointer ${state.selectedLogId === r.id ? 'bg-[var(--primary)]/10' : ''}" data-id="${r.id}">
+          <td class="py-2 px-3 tabular-nums whitespace-nowrap font-medium">${r.date}</td>
+          <td class="py-2 px-3 tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">${r.time}</td>
+          <td class="py-2 px-3 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded border border-[var(--border)] text-xs ${r.kind === 'cad' ? 'text-[var(--warning)]' : 'text-[var(--foreground)]'}">${r.source}</span></td>
+          <td class="py-2 px-3 whitespace-nowrap">${sevBadge(r.severity)}</td>
+          <td class="py-2 px-3 whitespace-nowrap text-[var(--muted-foreground)]">${r.mode}</td>
+          <td class="py-2 px-3 text-[var(--foreground)] max-w-md truncate">${r.summary}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="py-6 text-center text-[var(--muted-foreground)]">No records match the current filters.</td></tr>`;
+
+      tbody.querySelectorAll("tr[data-id]").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const item = combined.find(x => x.id === tr.dataset.id);
+          state.selectedLogId = item.id;
+          const det = document.getElementById("log-detail");
+          det.classList.remove("hidden");
+          det.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-semibold text-[var(--foreground)]">${item.date} at ${item.time} PT · ${item.severity}</div>
+              <code class="text-[var(--code-foreground)]">${item.id} (${item.label})</code>
+            </div>
+            <div class="text-[var(--muted-foreground)] leading-relaxed">${item.note}</div>
+          `;
+          renderLog();
+        });
+      });
+    }
+
+    // ======= MASTER RENDER & EVENTS =======
+    function renderAll() {
+      const rows = filteredBpd();
+      renderKPIs(rows);
+      renderAnnual(rows);
+      renderModeInjury();
+      renderPCF();
+      renderFault();
+      renderConflict();
+      renderTimeCharts(rows);
+      renderCorridor();
+      renderLog();
+    }
+
+    // Filter buttons
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.filter;
+        state[key] = btn.dataset.value;
+        document.querySelectorAll(`[data-filter="${key}"]`).forEach(b => b.dataset.active = (b === btn) ? "true" : "false");
+        renderAll();
+      });
+    });
+
+    document.getElementById("toggle-cad").addEventListener("change", e => {
+      state.includeCad = e.target.checked;
+      renderAll();
+    });
+
+    // Stack toggles
+    document.getElementById("stack-mode").addEventListener("click", () => {
+      state.stackBy = "mode";
+      document.getElementById("stack-mode").dataset.active = "true";
+      document.getElementById("stack-sev").dataset.active = "false";
+      renderAnnual(filteredBpd());
+    });
+    document.getElementById("stack-sev").addEventListener("click", () => {
+      state.stackBy = "severity";
+      document.getElementById("stack-sev").dataset.active = "true";
+      document.getElementById("stack-mode").dataset.active = "false";
+      renderAnnual(filteredBpd());
+    });
+
+    // PCF toggles
+    document.querySelectorAll("[data-pcf]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.pcfSet = btn.dataset.pcf;
+        document.querySelectorAll("[data-pcf]").forEach(b => b.dataset.active = (b === btn) ? "true" : "false");
+        renderPCF();
+      });
+    });
+
+    // Conflict map toggles
+    document.querySelectorAll("[data-conflict]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.conflict = btn.dataset.conflict;
+        document.querySelectorAll("[data-conflict]").forEach(b => b.dataset.active = (b === btn) ? "true" : "false");
+        renderConflict();
+      });
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.dataset.active = (b === btn) ? "true" : "false");
+        document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== state.tab));
+      });
+    });
+
+    // Log controls
+    document.getElementById("search-log").addEventListener("input", e => { state.logSearch = e.target.value; renderLog(); });
+    document.getElementById("log-source").addEventListener("change", e => { state.logSource = e.target.value; renderLog(); });
+
+    renderAll();
+  </script>
+</body>
+</html>
